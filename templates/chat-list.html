@@ -1,0 +1,794 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chats</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    *{
+        text-decoration:none;
+    }
+    body {
+        margin: 0;
+        background-color: #ffffff;
+        font-family: 'Inter', sans-serif;
+        display: flex;
+        justify-content: center;
+        padding: 30px 0;
+    }
+
+    .container {
+        width: 380px;
+        background: #fff;
+        border-radius: 30px;
+        padding: 25px;
+        box-shadow: 0px 8px 30px rgba(0,0,0,0.08);
+        display: flex;
+        flex-direction: column;
+        height: 680px;
+    }
+
+    h2 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 5px;
+        position: relative;
+    }
+    .top-row-items{
+        display:flex;
+        justify-content: center;
+        align-items: center;
+        gap:10px;
+        width:100%;
+    }
+
+    .icon-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1.5px solid #d3d3d3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 18px;
+        background: white;
+    }
+
+    /* Dropdown menu */
+    .dropdown {
+        position: absolute;
+        right: 0;
+        top: 50px;
+        width: 150px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0px 8px 20px rgba(0,0,0,0.15);
+        overflow: hidden;
+        display: none;
+        z-index: 10;
+    }
+
+    .dropdown-item {
+        padding: 12px 15px;
+        cursor: pointer;
+        font-size: 14px;
+        border-bottom: 1px solid #eee;
+    }
+     .dropdown-item:last-child {
+        border-bottom: none;
+    }
+
+    .dropdown-item:hover {
+        background: #f4f4ff;
+    }
+
+    .search-bar {
+        margin-top: 10px;
+        width: 100%;
+        background: #f4f4ff;
+        border: 1px solid #d3d3ff;
+        border-radius: 20px;
+        padding: 10px 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .search-bar input {
+        border: none;
+        outline: none;
+        flex: 1;
+        background: transparent;
+        font-size: 14px;
+    }
+
+    .search-icon {
+        font-size: 18px;
+        opacity: 0.6;
+    }
+
+    /* Tabs */
+    .tabs {
+        display: flex;
+        background: #f3f3f7;
+        padding: 5px;
+        border-radius: 20px;
+        margin-top: 25px;
+    }
+    .tab {
+        flex: 1;
+        padding: 8px 0;
+        text-align: center;
+        cursor: pointer;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+    .tab.active {
+        background: #5e41ff;
+        color: #fff;
+    }
+
+    /* Chat List */
+    .chat-list {
+        margin-top: 20px;
+        overflow-y: auto;
+        padding-right: 5px;
+        height: 100%;
+    }
+    .chat-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 22px;
+    }
+
+    .profile {
+        width: 48px;
+        height: 48px;
+        background: #ccc;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background-position: center;
+        background-size: cover;
+    }
+
+    .chat-details {
+        flex: 1;
+        margin-left: 12px;
+    }
+
+    .name-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+
+    .chat-name {
+        font-weight: 600;
+        font-size: 15px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .pin {
+        font-size: 14px;
+        color: #5e41ff;
+    }
+
+    .msg {
+        font-size: 13px;
+        color: #777;
+        margin-top: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .time {
+        font-size: 12px;
+        color: #777;
+        margin-left: 10px;
+        white-space: nowrap;
+    }
+
+    .badge {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #5e41ff;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        margin-left: 8px;
+    }
+
+    .bottom-btn {
+        position: absolute;
+        right: 40px;
+        bottom: 40px;
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        background: #5e41ff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0px 12px 30px rgba(94,65,255,0.4);
+    }
+    
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Top -->
+    <div>Hello,</div>
+    <h2>{{ request.user.username }}</h2>
+
+    <div class="top-row">
+        <span></span>
+
+        <div class="top-row-items">
+
+            <div class="search-bar">
+                <div class="search-icon">🔍</div>
+                <input type="text" placeholder="Search chats..." />
+            </div>
+
+            <!-- Menu Icon -->
+            <div class="icon-btn" id="menuIcon">⋮</div>
+
+            <!-- Dropdown -->
+            <div class="dropdown" id="menuDropdown">
+                <div class="dropdown-item">Settings</div>
+                <div class="dropdown-item"><a href="">Profile</a></div>
+                <div class="dropdown-item"><a href="{% url 'accounts:logout' %}">Logout</a></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <div class="tab active">All Chats</div>
+        <div class="tab">Groups</div>
+        <div class="tab">Updates</div>
+    </div>
+
+    <!--All Chat List -->
+    <div class="chat-list" id="all-chats">
+        {% if all_chats %}
+            {% for chat in all_chats %}
+                <div id="chat-item-{{ chat.chat_id }}" class="chat-item">
+                    <a href="{% if chat.chat_type == 'group' %}{% url 'group_chat' chat.chat_id %}{% else %}{% url 'private_chat' chat.chat_id %}{% endif %}" style="display:flex;align-items:center;width:100%;text-decoration:none;color:inherit;">
+                        <div class="profile" style="background-image: url('{% if chat.avatar_url %}{{ chat.avatar_url }}{% else %}{% static 'images/avatar-placeholder.png' %}{% endif %}');"></div>
+                        <div class="chat-details">
+                            <div class="name-row">
+                                <div class="chat-name">{{ chat.name }}</div>
+                                {% if chat.chat_type == 'private' and chat.unread_count > 0 %}
+                                    <span class="pin">📌</span>
+                                {% endif %}
+                            </div>
+                            <div class="msg">
+                                {% if chat.last_message %}
+                                    {{ chat.last_message.body|truncatewords:4 }}
+                                    {% if chat.last_message.body|wordcount > 4 %}…{% endif %}
+                                {% else %}
+                                    No messages yet
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if chat.unread_count > 0 %}
+                            <div class="badge">{{ chat.unread_count }}</div>
+                        {% else %}
+                            <div class="time">
+                                {% if chat.updated_at %}{{ chat.updated_at|date:"M j, H:i" }}{% endif %}
+                            </div>
+                        {% endif %}
+                    </a>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align:center;color:#999;margin-top:20px;font-style:italic;">No chats yet. Start a conversation!</p>
+        {% endif %}
+    </div>
+     <!--Group Chat List -->
+    <div class="chat-list" id="group-chats" style="display:none;">
+        {% if group_chats %}
+            {% for chat in group_chats %}
+                <div id="chat-item-{{ chat.chat_id }}" class="chat-item">
+                    <a href="{% if chat.chat_type == 'group' %}{% url 'group_chat' chat.chat_id %}{% else %}{% url 'private_chat' chat.chat_id %}{% endif %}" style="display:flex;align-items:center;width:100%;text-decoration:none;color:inherit;">
+                        <div class="profile" style="background-image: url('{% if chat.avatar_url %}{{ chat.avatar_url }}{% else %}{% static 'images/avatar-placeholder.png' %}{% endif %}');"></div>
+                        <div class="chat-details">
+                            <div class="name-row">
+                                <div class="chat-name">{{ chat.name }}</div>
+                                {% if chat.chat_type == 'private' and chat.unread_count > 0 %}
+                                    <span class="pin">📌</span>
+                                {% endif %}
+                            </div>
+                            <div class="msg">
+                                {% if chat.last_message %}
+                                    {{ chat.last_message.body|truncatewords:4 }}
+                                    {% if chat.last_message.body|wordcount > 4 %}…{% endif %}
+                                {% else %}
+                                    No messages yet
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if chat.unread_count > 0 %}
+                            <div class="badge">{{ chat.unread_count }}</div>
+                        {% else %}
+                            <div class="time">
+                                {% if chat.updated_at %}{{ chat.updated_at|date:"M j, H:i" }}{% endif %}
+                            </div>
+                        {% endif %}
+                    </a>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align:center;color:#999;margin-top:20px;font-style:italic;">No chats yet. Start a conversation!</p>
+        {% endif %}
+    </div>
+
+    <div class="bottom-btn">⟳</div>
+</div>
+
+
+
+
+<script>
+(function () {
+    // uses same ws path your consumers expect — update if your routing is different
+    const wsPath = 'ws://' + window.location.host + '/ws/chatlist/';
+    const socket = new WebSocket(wsPath);
+
+    function makePreviewFromPayload(last_message) {
+        if (!last_message || !last_message.body) return "No messages yet";
+        const words = last_message.body.split(/\s+/).filter(Boolean);
+        let preview = words.slice(0,4).join(" ");
+        if (words.length > 4) preview += "…";
+        return preview;
+    }
+
+    function createChatElement(data) {
+        // data: { chat_type, chat_id, name, updated_at, last_message (obj|null), unread (bool) }
+        const wrapper = document.createElement('div');
+        wrapper.id = 'chat-item-' + data.chat_id;
+        wrapper.className = 'chat-item' + (data.unread ? ' unread' : '');
+        const link = document.createElement('a');
+        link.className = 'chat-link';
+        link.href = '/chats/' + encodeURIComponent(data.chat_type) + '/' + encodeURIComponent(data.chat_id) + '/';
+
+        const img = document.createElement('img');
+        img.src = (data.avatar_url) ? data.avatar_url : '{% static "images/avatar-placeholder.png" %}';
+        img.alt = 'avatar';
+
+        const info = document.createElement('div');
+        info.className = 'chat-info';
+        const name = document.createElement('p');
+        name.className = 'chat-name';
+        name.textContent = data.name || 'Untitled';
+        const msg = document.createElement('p');
+        msg.className = 'chat-msg';
+        msg.textContent = makePreviewFromPayload(data.last_message);
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        const ts = document.createElement('span');
+        ts.className = 'timestamp';
+        ts.textContent = data.updated_at ? new Date(data.updated_at).toLocaleString() : '';
+        meta.appendChild(ts);
+
+        if (data.unread) {
+            const badge = document.createElement('span');
+            badge.className = 'unread-count';
+            badge.textContent = 1;
+            badge.setAttribute('data-count', '1');
+            meta.appendChild(badge);
+        }
+
+        info.appendChild(name);
+        info.appendChild(msg);
+
+        link.appendChild(img);
+        link.appendChild(info);
+        link.appendChild(meta);
+
+        wrapper.appendChild(link);
+        return wrapper;
+    }
+
+    function updateExistingChatElement(el, data) {
+        // update preview
+        const msgEl = el.querySelector('.chat-msg');
+        if (msgEl) msgEl.textContent = makePreviewFromPayload(data.last_message);
+
+        // update timestamp
+        const tsEl = el.querySelector('.timestamp');
+        if (tsEl) tsEl.textContent = data.updated_at ? new Date(data.updated_at).toLocaleString() : '';
+
+        // unread logic
+        const badge = el.querySelector('.unread-count');
+        if (data.unread === true) {
+            el.classList.add('unread');
+            if (badge) {
+                const count = parseInt(badge.getAttribute('data-count') || badge.textContent || '0', 10) + 1;
+                badge.textContent = count;
+                badge.setAttribute('data-count', String(count));
+            } else {
+                const newBadge = document.createElement('span');
+                newBadge.className = 'unread-count';
+                newBadge.textContent = 1;
+                newBadge.setAttribute('data-count', '1');
+                el.querySelector('.meta').appendChild(newBadge);
+            }
+        } else if (data.unread === false) {
+            el.classList.remove('unread');
+            if (badge) badge.remove();
+        }
+    }
+
+    socket.onmessage = function(e) {
+        try {
+            const data = JSON.parse(e.data);
+            if (data.type !== 'chat_list_update') return;
+
+            // ensure keys exist:
+            const payload = {
+                chat_type: data.chat_type,
+                chat_id: data.chat_id,
+                name: data.name,
+                updated_at: data.updated_at,
+                last_message: data.last_message || null,
+                unread: (typeof data.unread === 'boolean') ? data.unread : true,
+                avatar_url: data.avatar_url || null
+            };
+
+            const id = 'chat-item-' + payload.chat_id;
+            const existing = document.getElementById(id);
+
+            if (!existing) {
+                const item = createChatElement(payload);
+                const container = document.querySelectorAll('.chat-list');
+                // insert at top of list
+                if (container.firstChild) container.insertBefore(item, container.firstChild);
+                else container.appendChild(item);
+            } else {
+                updateExistingChatElement(existing, payload);
+                // move to top
+                const container = document.querySelectorAll('.chat-list');
+                container.insertBefore(existing, container.firstChild);
+            }
+        } catch (err) {
+            console.error('chatlist socket parse error', err, e.data);
+        }
+    };
+
+    socket.onopen = function() {
+        console.info('chatlist socket connected');
+    };
+
+    socket.onclose = function(e) {
+        console.warn('chatlist socket closed', e);
+    };
+})();
+
+
+
+
+const menuIcon = document.getElementById("menuIcon");
+    const menuDropdown = document.getElementById("menuDropdown");
+
+    menuIcon.addEventListener("click", () => {
+        menuDropdown.style.display =
+            menuDropdown.style.display === "block" ? "none" : "block";
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!menuIcon.contains(e.target) && !menuDropdown.contains(e.target)) {
+            menuDropdown.style.display = "none";
+        }
+    });
+
+function debounce(fn, wait) {
+  let t = null;
+  return function (...args) {
+    clearTimeout(t);
+    t = setTimeout(() => fn.apply(this, args), wait);
+  };
+}
+
+(function () {
+  const input = document.querySelector('.search-bar input');
+  if (!input) return;
+
+  const serverSearchUrl = '/api/chats/search/';
+  const allChatsContainer = document.getElementById('all-chats');
+  const groupChatsContainer = document.getElementById('group-chats');
+  
+  // Save initial HTML for both containers
+  const initialAllChatsHTML = allChatsContainer ? allChatsContainer.innerHTML : '';
+  const initialGroupChatsHTML = groupChatsContainer ? groupChatsContainer.innerHTML : '';
+  
+  // Track which tab is active
+  let activeTab = 'all'; // 'all' or 'groups'
+
+  function highlight(text, term) {
+    if (!term) return text;
+    try {
+      const esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`(${esc})`, 'ig');
+      return text.replace(re, '<mark>$1</mark>');
+    } catch {
+      return text;
+    }
+  }
+
+  // Helper to create a preview with keyword highlighted
+  function createKeywordPreview(text, keyword) {
+    if (!text) return 'No messages yet';
+    
+    const lowerText = text.toLowerCase();
+    const lowerKeyword = keyword.toLowerCase();
+    const keywordIndex = lowerText.indexOf(lowerKeyword);
+    
+    if (keywordIndex === -1) {
+      // Keyword not found in this message (shouldn't happen, but fallback)
+      const preview = text.substring(0, 80);
+      return preview + (text.length > 80 ? '…' : '');
+    }
+    
+    // Extract context around the keyword
+    const contextSize = 40;
+    const start = Math.max(0, keywordIndex - contextSize);
+    const end = Math.min(text.length, keywordIndex + keyword.length + contextSize);
+    
+    let snippet = text.substring(start, end);
+    
+    // Add ellipsis
+    if (start > 0) snippet = '…' + snippet;
+    if (end < text.length) snippet = snippet + '…';
+    
+    // Highlight the keyword
+    return highlight(snippet, keyword);
+  }
+
+  function createFromPayload(chat, searchTerm) {
+    if (typeof createChatElement === 'function') {
+      return createChatElement(chat);
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.id = 'chat-item-' + chat.chat_id;
+    wrapper.className = 'chat-item';
+
+    const link = document.createElement('a');
+
+    // Build URL with search parameters - FIXED URL PATTERNS
+  let url = '';
+  if (chat.chat_type === 'group') {
+    url = '/chats/groups/' + chat.chat_id + '/';  // FIXED: 'groups' not 'group'
+  } else {
+    url = '/chats/private/' + chat.chat_id + '/';  // This should be correct
+  }
+
+  const params = new URLSearchParams();
+  if (searchTerm) {
+    params.append('search', searchTerm);
+  }
+  if (chat.keyword_message_id) {
+    params.append('message_id', chat.keyword_message_id);
+  }
+
+  
+  const queryString = params.toString();
+  if (queryString) {
+    url += '?' + queryString;
+  }
+
+    link.href = url
+    link.style.display = 'flex';
+    link.style.alignItems = 'center';
+    link.style.width = '100%';
+    link.style.textDecoration = 'none';
+    link.style.color = 'inherit';
+
+    // 1. Profile image
+    const profile = document.createElement('div');
+    profile.className = 'profile';
+    // Use chat.avatar_url if available, otherwise use placeholder
+    const avatarUrl = chat.avatar_url || "{% static 'images/avatar-placeholder.png' %}";
+    profile.style.backgroundImage = `url('${avatarUrl}')`;
+    
+    // 2. Chat details
+    const details = document.createElement('div');
+    details.className = 'chat-details';
+
+    const nameRow = document.createElement('div');
+    nameRow.className = 'name-row';
+
+    const name = document.createElement('div');
+    name.className = 'chat-name';
+    name.innerHTML = highlight(chat.name, searchTerm);
+    nameRow.appendChild(name);
+
+    const msg = document.createElement('div');
+    msg.className = 'msg';
+    
+    if (chat.last_message && chat.last_message.body) {
+      // Always create a keyword-highlighted preview
+      msg.innerHTML = createKeywordPreview(chat.last_message.body, searchTerm);
+    } else {
+      msg.textContent = 'No messages yet';
+    }
+
+    details.appendChild(nameRow);
+    details.appendChild(msg);
+
+    // 3. Append profile and details to link FIRST
+    link.appendChild(profile);
+    link.appendChild(details);
+
+    // 4. THEN append badge or time (these should come last)
+    if (chat.unread_count > 0) {
+      const badge = document.createElement('div');
+      badge.className = 'badge';
+      badge.textContent = chat.unread_count;
+      link.appendChild(badge);
+    } else if (chat.updated_at) {
+      const timeDiv = document.createElement('div');
+      timeDiv.className = 'time';
+      timeDiv.textContent = new Date(chat.updated_at).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      link.appendChild(timeDiv);
+    }
+
+    wrapper.appendChild(link);
+    return wrapper;
+  }
+
+  async function serverSearch(term) {
+    if (!term.trim()) {
+      // Restore initial HTML for the active tab
+      if (activeTab === 'all') {
+        allChatsContainer.innerHTML = initialAllChatsHTML;
+      } else {
+        groupChatsContainer.innerHTML = initialGroupChatsHTML;
+      }
+      return;
+    }
+
+    try {
+      // Determine which endpoint to use based on active tab
+      let url = serverSearchUrl;
+      if (activeTab === 'groups') {
+        url += '?q=' + encodeURIComponent(term) + '&type=groups';
+      } else {
+        url += '?q=' + encodeURIComponent(term);
+      }
+      
+      const resp = await fetch(url, { credentials: 'same-origin' });
+      if (!resp.ok) throw new Error('search failed');
+      const json = await resp.json();
+
+      // Determine which container to update
+      const targetContainer = activeTab === 'all' ? allChatsContainer : groupChatsContainer;
+      
+      targetContainer.innerHTML = '';
+
+      // Filter results based on active tab
+      json.forEach(chat => {
+        // If on groups tab, only show group chats
+        if (activeTab === 'groups' && chat.chat_type !== 'group') {
+          return;
+        }
+        
+        const el = createFromPayload(chat, term);
+        targetContainer.appendChild(el);
+      });
+
+      // If no results found
+      if (targetContainer.children.length === 0) {
+        targetContainer.innerHTML = `<p style="text-align:center;color:#999;margin-top:20px;font-style:italic;">
+          No ${activeTab === 'groups' ? 'group chats' : 'chats'} found matching "${term}"
+        </p>`;
+      }
+
+    } catch (err) {
+      console.error('search error', err);
+      const targetContainer = activeTab === 'all' ? allChatsContainer : groupChatsContainer;
+      targetContainer.innerHTML = `<p style="text-align:center;color:#999;margin-top:20px;font-style:italic;">
+        Search failed. Please try again.
+      </p>`;
+    }
+  }
+
+  const doSearch = debounce(function (ev) {
+    const term = ev.target.value || '';
+    serverSearch(term);
+  }, 250);
+
+  input.addEventListener('input', doSearch);
+
+
+const tabs = document.querySelectorAll('.tab');
+const allChats = document.getElementById('all-chats');
+const groupChats = document.getElementById('group-chats');
+const UPDATES_URL = "{% url 'updates:updates_home' %}";  
+
+tabs[0].onclick = () => {
+    tabs[0].classList.add('active');
+    tabs[1].classList.remove('active');
+    tabs[2].classList.remove('active');
+
+    allChats.style.display = 'block';
+    groupChats.style.display = 'none';
+
+    activeTab = 'all';
+    
+    // Clear search input and restore original content
+    input.value = '';
+    allChats.innerHTML = initialAllChatsHTML;
+    groupChats.innerHTML = initialGroupChatsHTML;
+};
+
+tabs[1].onclick = () => {
+    tabs[1].classList.add('active');
+    tabs[0].classList.remove('active');
+    tabs[2].classList.remove('active');
+
+    allChats.style.display = 'none';
+    groupChats.style.display = 'block';
+
+    activeTab = 'groups';
+    
+    // Clear search input and restore original content
+    input.value = '';
+    allChats.innerHTML = initialAllChatsHTML;
+    groupChats.innerHTML = initialGroupChatsHTML;
+};
+
+// Simple Updates tab handler - just redirect
+tabs[2].onclick = () => {
+    // Add active class for visual feedback
+    tabs[2].classList.add('active');
+    tabs[0].classList.remove('active');
+    tabs[1].classList.remove('active');
+    
+    // Redirect to updates page
+    window.location.href = UPDATES_URL;
+};
+
+
+})();
+</script>
+
+</body>
+</html>
+
+
+
+
+
+

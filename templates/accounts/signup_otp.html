@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify OTP</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <div class="form-container">
+        <h2>Verify OTP</h2>
+        <p>An OTP has been sent to <strong>{{ email }}</strong>. Enter it below to complete signup.</p>
+
+        {% if form.errors %}
+            <ul class="errors">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="POST" action="{% url 'accounts:signup_otp' %}?email={{ email }}">
+            {% csrf_token %}
+
+            <label for="otp">OTP</label>
+            <input type="text" name="otp" id="otp" required>
+
+            <button type="submit">Verify</button>
+        </form>
+
+        <form id="resend-otp-form" method="POST" action="{% url 'accounts:resend_otp' %}">
+            {% csrf_token %}
+            <input type="hidden" name="email" value="{{ email }}">
+            <button type="submit">Resend OTP</button>
+        </form>
+        
+        <div id="resend-message"></div>
+
+        <p>Back to <a href="{% url 'accounts:signup' %}">Signup</a></p>
+    </div>
+
+    <script>
+        const form = document.getElementById('resend-otp-form');
+        const messageDiv = document.getElementById('resend-message');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(form);
+
+            const response = await fetch("{% url 'accounts:resend_otp' %}", {
+                method: 'POST',
+                headers: {'X-CSRFToken': formData.get('csrfmiddlewaretoken')},
+                body: formData
+            });
+
+            const data = await response.json();
+            messageDiv.textContent = data.message;
+        });
+    </script>
+</body>
+</html>

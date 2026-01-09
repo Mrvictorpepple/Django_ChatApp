@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <div class="form-container">
+        <h2>Login</h2>
+
+        {% if form.errors %}
+            <ul class="errors">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="POST" action="{% url 'accounts:login' %}">
+            {% csrf_token %}
+            
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email" required value="{{ form.email.value|default_if_none:'' }}">
+
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p>Don't have an account? <a href="{% url 'accounts:signup' %}">Sign Up</a></p>
+        <p>Forgot password? <a href="{% url 'accounts:password_reset_request' %}">Reset here</a></p>
+    </div>
+</body>
+</html>

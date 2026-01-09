@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat App Profile</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f5f7fb;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid #ddd;
+      background: #fff;
+      z-index: 10;
+    }
+    .back-arrow {
+      width: 24px;
+      height: 24px;
+      margin-right: 16px;
+      stroke: #7C3AED;
+      cursor: pointer;
+    }
+
+    .profile-wrapper {
+        width: 360px;
+        margin: 20px auto;
+        background: #ffffff;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+        padding: 20px;
+    }
+
+    .avatar {
+        width: 85px;
+        height: 85px;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+        margin: auto;
+    }
+
+    .center {
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    .status {
+        color: #23c55e;
+        font-size: 14px;
+        font-weight: bold;
+        margin-top: 4px;
+    }
+
+    .icon-row {
+        display: flex;
+        justify-content: center;
+        margin-top: 12px;
+        gap: 20px;
+    }
+
+    .icon-btn {
+        width: 35px;
+        height: 35px;
+        background: #f1f1f1;
+        border-radius: 8px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .icon-btn:hover {
+        background: #e3e3e3;
+    }
+
+    /* Tabs */
+    .tabs {
+        display: flex;
+        margin-top: 20px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .tab {
+        flex: 1;
+        padding: 12px;
+        text-align: center;
+        cursor: pointer;
+        background: #f1f3f7;
+        font-weight: bold;
+        transition: 0.25s;
+    }
+
+    .tab.active {
+        background: #dfeafe;
+        color: #2463eb;
+    }
+
+    .info-section {
+        margin-top: 20px;
+    }
+
+    .info-header {
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        padding: 8px 0;
+        border-bottom: 1px solid #ececec;
+    }
+
+    .info-content {
+        display: none;
+        margin-top: 10px;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .info-row {
+        margin-bottom: 10px;
+    }
+
+    .info-label {
+        font-weight: bold;
+    }
+
+    /* Toggle Switch */
+    .toggle-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .switch {
+        position: relative;
+        width: 46px;
+        height: 24px;
+    }
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0; bottom: 0;
+        background-color: #ccc;
+        border-radius: 34px;
+        transition: .3s;
+    }
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        border-radius: 50%;
+        transition: .3s;
+    }
+    input:checked + .slider {
+        background-color: #4ade80;
+    }
+    input:checked + .slider:before {
+        transform: translateX(22px);
+    }
+
+    /* File types */
+    .file-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px;
+        border-bottom: 1px solid #ececec;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    .file-box:hover {
+        background: #f0f4ff;
+    }
+
+    .file-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .file-icon {
+        width: 26px;
+        height: 26px;
+        background: #b7f7c2;
+        border-radius: 6px;
+    }
+</style>
+</head>
+
+<body>
+    <!-- Header -->
+<div class="header">
+    <a href="{% if chat_type == 'group' %} {% url 'group_chat' group.group_id  %} {% else %} {% url 'private_chat' chat.chat_id %}{% endif %}"><svg class="back-arrow" xmlns="http://www.w3.org/2000/svg" fill="none"
+         viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15 19l-7-7 7-7" />
+    </svg></a>
+</div>
+
+<div class="profile-wrapper">
+    {% if chat_type == 'private' %}
+    <img class="avatar" src="{{ avatar_url }}" alt="User Avatar">
+
+    <div class="center">
+        <h3 style="margin-bottom: 2px;">{{ other.user.username }}</h3>
+        <div style="color:#777;">Bio: Just there</div>
+        <div class="status">● Offline</div>
+    </div>
+    
+{% elif chat_type == 'group' %}
+    <img class="avatar" src="{{ group.group_image.url }}" alt="Group Avatar">
+
+    <div class="center">
+        <h3 style="margin-bottom: 2px;">{{ group.group_name }}</h3>
+        <div style="color:#777;">Bio: Just there</div>
+        <div class="status">● Online users: 0</div>
+    </div>
+    {% endif %}
+
+    <div class="icon-row">
+        <div class="icon-btn">📞</div>
+        <div class="icon-btn">💬</div>
+        <div class="icon-btn">💻</div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" id="filesTab">All Files (231)</div>
+        <div class="tab" id="linksTab">All Links (231)</div>
+    </div>
+
+    <div class="info-section">
+        <div class="info-header" id="infoToggle">Information ▼</div>
+
+        <div class="info-content" id="infoContent">
+            <div class="info-row"><span class="info-label">Address:</span> 32188 Sips Parkways, U.S</div>
+            <div class="info-row"><span class="info-label">Email:</span> Keefe@codedtheme.com</div>
+            <div class="info-row"><span class="info-label">Phone:</span> 995-250-1803</div>
+            <div class="info-row"><span class="info-label">Last visited:</span> 30 Nov 2022</div>
+        </div>
+    </div>
+
+    <div class="toggle-container">
+        <span style="font-size:15px;">Notifications</span>
+        <label class="switch">
+            <input type="checkbox" checked>
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <h3 style="margin-top: 25px; font-size: 17px;">File Types</h3>
+
+    <div class="file-box">
+        <div class="file-left">
+            <div class="file-icon"></div>
+            <div>
+                <div>Documents</div>
+                <div style="font-size:12px;color:#666;">123 files, 193MB</div>
+            </div>
+        </div>
+        <span>›</span>
+    </div>
+
+    <div class="file-box">
+        <div class="file-left">
+            <div class="file-icon" style="background:#c5d8ff;"></div>
+            <div>
+                <div>Photos</div>
+                <div style="font-size:12px;color:#666;">53 files, 321MB</div>
+            </div>
+        </div>
+        <span>›</span>
+    </div>
+
+</div>
+
+<script>
+    // Toggle Information section
+    const infoToggle = document.getElementById("infoToggle");
+    const infoContent = document.getElementById("infoContent");
+
+    infoToggle.addEventListener("click", () => {
+        const visible = infoContent.style.display === "block";
+        infoContent.style.display = visible ? "none" : "block";
+        infoToggle.innerHTML = "Information " + (visible ? "▼" : "▲");
+    });
+
+    // Tabs switching
+    const filesTab = document.getElementById("filesTab");
+    const linksTab = document.getElementById("linksTab");
+
+    filesTab.addEventListener("click", () => {
+        filesTab.classList.add("active");
+        linksTab.classList.remove("active");
+    });
+
+    linksTab.addEventListener("click", () => {
+        linksTab.classList.add("active");
+        filesTab.classList.remove("active");
+    });
+</script>
+
+</body>
+</html>

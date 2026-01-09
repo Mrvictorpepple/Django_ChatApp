@@ -1,0 +1,1827 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Updates</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            text-decoration: none;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000;
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .updates-container {
+            height: 100vh;
+            position: relative;
+        }
+        
+        /* Header */
+        .updates-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 20px 24px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .back-btn {
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .view-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+        }
+        
+        .toggle-option {
+            padding: 8px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-option.active {
+            background: #fff;
+            color: #000;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        /* FIXED: Improved button styling */
+        .create-status-btn,
+        .create-update-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .create-status-btn {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+        }
+        
+        .create-status-btn:hover {
+            background: linear-gradient(135deg, #1ebe5c, #0e7a6a);
+            transform: scale(1.05);
+        }
+        
+        .create-update-btn {
+            background: linear-gradient(135deg, #7C3AED, #9d7cf3);
+        }
+        
+        .create-update-btn:hover {
+            background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+            transform: scale(1.05);
+        }
+        
+        /* Updates Feed */
+        .updates-feed {
+            height: 100vh;
+            position: relative;
+            overflow-y: auto;
+            scroll-snap-type: y mandatory;
+        }
+        
+        .update-item {
+            height: 100vh;
+            scroll-snap-align: start;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .update-media {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .update-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 24px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+        }
+        
+        .author-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .author-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+        }
+        
+        .author-details {
+            flex: 1;
+        }
+        
+        .author-name {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .update-time {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .follow-btn {
+            padding: 8px 20px;
+            border: 1px solid #fff;
+            border-radius: 20px;
+            background: transparent;
+            color: #fff;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .update-caption {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            max-width: 80%;
+        }
+        
+        .update-actions {
+            position: absolute;
+            right: 24px;
+            bottom: 144px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            align-items: center;
+            z-index: 10;
+        }
+        /* Action buttons container styles */
+.action-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px; /* Reduced gap */
+    padding: 0;
+    transition: all 0.2s ease;
+}
+
+/* Default icon state - More transparent and smaller */
+.action-icon {
+    width: 36px; /* Reduced from 52px */
+    height: 36px; /* Reduced from 52px */
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px; /* Reduced from 22px */
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); /* Lighter shadow */
+    backdrop-filter: blur(8px); /* Reduced blur */
+    background: rgba(255, 255, 255, 0.05); /* More transparent */
+    color: rgba(255, 255, 255, 0.8); /* Softer white */
+    border: 1px solid rgba(255, 255, 255, 0.15); /* More subtle border */
+}
+
+/* Hover effect */
+.action-btn:hover .action-icon {
+    transform: scale(1.05); /* More subtle scale */
+    background: rgba(255, 255, 255, 0.12); /* Slightly less transparent on hover */
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Action count styling */
+.action-count {
+    font-size: 10px; /* Smaller font */
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    background: rgba(0, 0, 0, 0.4); /* More transparent */
+    padding: 1px 6px; /* Reduced padding */
+    border-radius: 8px;
+    min-width: 20px;
+    text-align: center;
+}
+
+/* Like button specific styles - Transparent by default */
+.action-btn.like-btn .action-icon {
+    background: rgba(255, 255, 255, 0.08); /* Very transparent */
+    color: rgba(255, 255, 255, 0.8);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Liked state - Full color */
+.action-btn.like-btn.liked .action-icon {
+    background: #f20755; /* Solid color when liked */
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(242, 7, 85, 0.4);
+}
+
+/* Comment button - Slightly more visible than like but still transparent */
+.action-btn.comment-btn .action-icon {
+    background: rgba(124, 58, 237, 0.15); /* Transparent purple */
+    color: rgba(255, 255, 255, 0.8);
+    border-color: rgba(124, 58, 237, 0.3);
+}
+
+/* Share button - Transparent green */
+.action-btn.share-btn .action-icon {
+    background: rgba(34, 197, 94, 0.15); /* Transparent green */
+    color: rgba(255, 255, 255, 0.8);
+    border-color: rgba(34, 197, 94, 0.3);
+}
+
+/* Active states for all buttons */
+.action-btn.liked .action-icon {
+    transform: scale(1.05);
+}
+
+/* Optional: Active state when clicked */
+.action-btn:active .action-icon {
+    transform: scale(0.95);
+}
+        
+ /* Create Status Modal*/
+.status-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 1000;
+    display: none;
+    align-items: flex-start; 
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto; 
+}
+
+.status-modal.active {
+    display: flex;
+}
+
+.status-modal-content {
+    background: #1a1a1a;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 500px;
+    min-height: min-content; 
+    margin: 20px auto; 
+    display: flex;
+    flex-direction: column;
+}
+
+.status-modal-header {
+    padding: 20px;
+    border-bottom: 1px solid #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0; 
+}
+
+.status-modal-title {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.close-status-modal {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.status-modal-body {
+    flex: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 0; 
+    overflow-y: visible; 
+}
+
+.status-canvas-container {
+    width: 100%;
+    aspect-ratio: 9/16;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid #333;
+    flex-shrink: 0; 
+}
+
+#statusCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.status-controls {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.color-option {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.color-option:hover {
+    transform: scale(1.1);
+}
+
+.color-option.selected {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px #7C3AED;
+}
+
+.font-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap; 
+}
+
+.font-btn {
+    padding: 8px 16px;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    flex: 1;
+    min-width: 0; 
+    white-space: nowrap; 
+}
+
+.font-btn:hover {
+    background: #333;
+}
+
+.font-btn.selected {
+    background: #7C3AED;
+    border-color: #7C3AED;
+}
+
+.status-input {
+    width: 100%;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 12px;
+    padding: 16px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 18px;
+    resize: none;
+    min-height: 120px;
+    text-align: center;
+    margin-bottom: 10px;
+    flex-shrink: 0; 
+}
+
+.duration-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-shrink: 0; 
+}
+
+.duration-label {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.duration-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: #7C3AED;
+}
+
+.duration-slider {
+    width: 100%;
+    margin: 10px 0;
+    flex-shrink: 0; 
+}
+
+.post-status-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    flex-shrink: 0; 
+    margin-top: auto; 
+}
+
+.post-status-btn:hover {
+    background: linear-gradient(135deg, #1ebe5c, #0e7a6a);
+}
+
+/* Status Colors */
+.status-gradient-1 { background: linear-gradient(135deg, #FF6B6B, #FFE66D); }
+.status-gradient-2 { background: linear-gradient(135deg, #4ECDC4, #44A08D); }
+.status-gradient-3 { background: linear-gradient(135deg, #9D50BB, #6E48AA); }
+.status-gradient-4 { background: linear-gradient(135deg, #FF9A9E, #FAD0C4); }
+.status-gradient-5 { background: linear-gradient(135deg, #A1C4FD, #C2E9FB); }
+.status-gradient-6 { background: linear-gradient(135deg, #FFECD2, #FCB69F); }
+.status-gradient-7 { background: linear-gradient(135deg, #84FAB0, #8FD3F4); }
+.status-gradient-8 { background: linear-gradient(135deg, #D4FC79, #96E6A1); }
+.status-gradient-9 { background: linear-gradient(135deg, #FDCBF1, #E6DEE9); }
+.status-gradient-10 { background: linear-gradient(135deg, #667EEA, #764BA2); }
+.status-gradient-11 { background: linear-gradient(135deg, #F093FB, #F5576C); }
+.status-gradient-12 { background: linear-gradient(135deg, #4FACFE, #00F2FE); }
+
+/* Responsive adjustments for smaller screens */
+@media (max-height: 700px) {
+    .status-modal {
+        align-items: flex-start;
+        padding-top: 40px;
+        padding-bottom: 40px;
+    }
+    
+    .status-modal-content {
+        margin: 0 auto;
+    }
+    
+    .status-canvas-container {
+        aspect-ratio: 9/12; /* Shorter canvas on small screens */
+    }
+    
+    .status-input {
+        min-height: 80px;
+        font-size: 16px;
+    }
+    
+    .font-controls {
+        gap: 8px;
+    }
+    
+    .font-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+}
+
+/* For very small screens */
+@media (max-width: 480px) {
+    .status-modal {
+        padding: 10px;
+    }
+    
+    .status-modal-content {
+        max-width: 100%;
+        border-radius: 16px;
+    }
+    
+    .status-controls {
+        grid-template-columns: repeat(3, 1fr); /* 3 columns instead of 4 on small screens */
+        gap: 8px;
+    }
+    
+    .color-option {
+        width: 36px;
+        height: 36px;
+    }
+}
+        
+        /* Create Update Modal */
+.create-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto; /* Allow scrolling if modal is taller than viewport */
+    padding: 20px; /* Add padding for mobile devices */
+}
+
+.create-modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: #1a1a1a;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh; /* Use 90vh instead of 80vh for more space */
+    display: flex;
+    flex-direction: column; /* Ensure proper flex layout */
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 1px solid #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0; /* Prevent header from shrinking */
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.close-modal {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.modal-body {
+    padding: 20px;
+    overflow-y: auto; /* Make body scrollable */
+    flex-grow: 1; /* Allow body to grow and fill available space */
+    display: flex;
+    flex-direction: column;
+}
+
+.media-preview {
+    width: 100%;
+    aspect-ratio: 9/16;
+    background: #2a2a2a;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    overflow: hidden;
+    flex-shrink: 0; /* Prevent media preview from shrinking */
+}
+
+.preview-media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.media-upload-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #7C3AED;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    border: none;
+}
+
+.caption-input {
+    width: 100%;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 12px;
+    padding: 16px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    resize: none;
+    min-height: 100px;
+    margin-bottom: 20px;
+    flex-shrink: 0; /* Prevent textarea from shrinking */
+}
+
+.visibility-select {
+    width: 100%;
+    padding: 12px 16px;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 12px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    margin-bottom: 20px;
+    flex-shrink: 0; /* Prevent select from shrinking */
+}
+
+.post-btn {
+    width: 100%;
+    padding: 16px;
+    background: #7C3AED;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    flex-shrink: 0; /* Prevent button from shrinking */
+    margin-top: auto; /* Push button to bottom if needed */
+}
+
+.post-btn:hover {
+    background: #6d28d9;
+}
+
+.post-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* For better scrolling experience on all devices */
+@media (max-height: 700px) {
+    .modal-content {
+        max-height: 95vh; 
+    }
+    
+    .media-preview {
+        aspect-ratio: 9/12; /* Slightly shorter on smaller screens */
+    }
+}
+        /* Comments Modal */
+        .comments-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .comments-modal.active {
+            display: flex;
+        }
+        
+        .comments-header {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .comments-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .comment-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .comment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .comment-content {
+            flex: 1;
+        }
+        
+        .comment-author {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .comment-text {
+            font-size: 14px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+        
+        .comment-time {
+            font-size: 12px;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+        
+        .comment-input-area {
+            padding: 16px 20px;
+            border-top: 1px solid #333;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .comment-input {
+            flex: 1;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 20px;
+            padding: 12px 16px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        
+        .send-comment-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #7C3AED;
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        /* Loading Spinner */
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: #7C3AED;
+            animation: spin 1s linear infinite;
+            margin: 40px auto;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .empty-text {
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .empty-subtext {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+        
+        /* Progress Bar */
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 101;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #7C3AED;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+          </style>
+</head>
+<body>
+
+    <div class="updates-container">
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <!-- Header -->
+        <div class="updates-header">
+            <div class="header-left">
+                <a href="{% url 'chats' %}" class="back-btn">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div class="view-toggle">
+                    <div class="toggle-option {% if view == 'contacts' %}active{% endif %}" data-view="contacts">
+                        Contacts {% if view == 'contacts' and contacts_count %}({{ contacts_count }}){% endif %}
+                    </div>
+                    <div class="toggle-option {% if view == 'global' %}active{% endif %}" data-view="global">
+                        Global
+                    </div>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <button class="create-status-btn" id="createStatusBtn" title="Create Status">
+                    <i class="fas fa-pen"></i>
+                </button>
+                
+                <button class="create-update-btn" id="createUpdateBtn" title="Create Update">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Updates Feed -->
+        <div class="updates-feed" id="updatesFeed">
+            {% if updates %}
+                {% for update in updates %}
+                <div class="update-item" data-post-id="{{ update.id }}" 
+                     {% if update.is_status %}data-status="true"{% endif %}>
+                    
+                    <!-- Status Post -->
+                    {% if update.is_status %}
+                    <div class="status-post" style="
+                        --grad-start: {{ update.status_gradient_start|default:'#FF6B6B' }};
+                        --grad-end: {{ update.status_gradient_end|default:'#FFE66D' }};
+                    ">
+                        <div class="status-text">{{ update.caption|default:"Status" }}</div>
+                    </div>
+                    
+                    <!-- Regular Post with Media -->
+                    {% elif update.media_type == 'image' %}
+                        <img src="{{ update.media_file.url }}" alt="Update" class="update-media">
+                    {% elif update.media_type == 'video' %}
+                        <video class="update-media" controls playsinline>
+                            <source src="{{ update.media_file.url }}" type="video/mp4">
+                        </video>
+                    {% endif %}
+                    
+                    <!-- Overlay for all posts -->
+                    <div class="update-overlay">
+                        <div class="author-info">
+                            <img src="{% if update.author.profile_pic %}{{ update.author.profile_pic.url }}{% else %}{% static 'images/avatar-placeholder.png' %}{% endif %}" 
+                                 alt="{{ update.author.user.username }}" class="author-avatar">
+                            <div class="author-details">
+                                <div class="author-name">{{ update.author.user.username }}</div>
+                                <div class="update-time">{{ update.created_at|timesince }} ago</div>
+                            </div>
+                            {% if update.author != profile %}
+                            <button class="follow-btn" data-profile-id="{{ update.author.id }}">
+                                {% if profile in update.author.followers.all %}Following{% else %}Follow{% endif %}
+                            </button>
+                            {% endif %}
+                        </div>
+                        
+                        {% if update.caption and not update.is_status %}
+                        <div class="update-caption">{{ update.caption }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="update-actions">
+                        <button class="action-btn like-btn {% if update.user_liked %}liked{% endif %}" 
+                                data-post-id="{{ update.id }}">
+                            <div class="action-icon">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                            <div class="action-count">{{ update.likes_count }}</div>
+                        </button>
+                        
+                        <button class="action-btn comment-btn" data-post-id="{{ update.id }}">
+                            <div class="action-icon">
+                                <i class="fas fa-comment"></i>
+                            </div>
+                            <div class="action-count">{{ update.comments_count }}</div>
+                        </button>
+                        
+                        <button class="action-btn share-btn" data-post-id="{{ update.id }}">
+                            <div class="action-icon">
+                                <i class="fas fa-share"></i>
+                            </div>
+                            <div class="action-count">{{ update.shares_count|default:0 }}</div>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <div class="empty-text">No updates yet</div>
+                    <div class="empty-subtext">
+                        {% if view == 'contacts' %}
+                            Your contacts haven't posted any updates
+                        {% else %}
+                            Be the first to post a global update
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Create Status Modal -->
+    <div class="status-modal" id="statusModal">
+        <div class="status-modal-content">
+            <div class="status-modal-header">
+                <div class="status-modal-title">Create Status</div>
+                <button class="close-status-modal" id="closeStatusModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="status-modal-body">
+                <div class="status-canvas-container">
+                    <canvas id="statusCanvas"></canvas>
+                </div>
+                
+                <textarea class="status-input" id="statusInput" 
+                          placeholder="Type your status here..."></textarea>
+                
+                <div class="status-controls">
+                    {% for i in "123456789101112"|make_list %}
+                    <div class="color-option status-gradient-{{ forloop.counter }} {% if forloop.first %}selected{% endif %}" 
+                         data-color="gradient-{{ forloop.counter }}"></div>
+                    {% endfor %}
+                </div>
+                
+                <div class="font-controls">
+                    <button class="font-btn selected" data-font="Arial">Arial</button>
+                    <button class="font-btn" data-font="Georgia">Georgia</button>
+                    <button class="font-btn" data-font="Courier New">Courier</button>
+                    <button class="font-btn" data-font="Impact">Impact</button>
+                    <button class="font-btn" data-font="Comic Sans MS">Comic</button>
+                </div>
+                
+                <div class="duration-controls">
+                    <div class="duration-label">Status Duration</div>
+                    <div class="duration-value" id="durationValue">24 hours</div>
+                </div>
+                
+                <input type="range" min="1" max="72" value="24" class="duration-slider" id="durationSlider">
+                
+                <button class="post-status-btn" id="postStatusBtn">Post Status</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Create Update Modal -->
+    <div class="create-modal" id="createModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Create Update</div>
+                <button class="close-modal" id="closeCreateModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="media-preview" id="mediaPreview">
+                    <button class="media-upload-btn" id="uploadMediaBtn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                
+                <textarea class="caption-input" id="captionInput" 
+                          placeholder="Write a caption..."></textarea>
+                
+                <select class="visibility-select" id="visibilitySelect">
+                    <option value="public">Public</option>
+                    <option value="contacts">Contacts Only</option>
+                    <option value="private">Private (Select contacts)</option>
+                </select>
+                
+                <div class="private-contacts-select" id="privateContactsSelect" style="display: none;">
+                    <label>Select contacts who can see this:</label>
+                    <!-- Will be populated with contacts -->
+                </div>
+                
+                <button class="post-btn" id="postUpdateBtn" disabled>Post Update</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Comments Modal -->
+    <div class="comments-modal" id="commentsModal">
+        <div class="comments-header">
+            <div class="modal-title">Comments</div>
+            <button class="close-modal" id="closeCommentsModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="comments-body" id="commentsBody">
+            <!-- Comments will be loaded here -->
+        </div>
+        
+        <div class="comment-input-area">
+            <input type="text" class="comment-input" id="commentInput" 
+                   placeholder="Add a comment...">
+            <button class="send-comment-btn" id="sendCommentBtn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Hidden file input -->
+    <input type="file" id="mediaInput" accept="image/*,video/*" style="display: none;">
+    
+    <script>
+        // CSRF Token
+        const csrfToken = "{{ csrf_token }}";
+        let currentPostId = null;
+        let currentView = "{{ view }}";
+        let currentMedia = null;
+        
+        // Status variables
+        let canvas, ctx;
+        let currentBgColor = 'gradient-1';
+        let currentFont = 'Arial';
+        let statusText = 'Your status text';
+        let statusDuration = 24;
+        
+        // Gradient color mapping
+        const gradientColors = {
+            'gradient-1': { start: '#FF6B6B', end: '#FFE66D' },
+            'gradient-2': { start: '#4ECDC4', end: '#44A08D' },
+            'gradient-3': { start: '#9D50BB', end: '#6E48AA' },
+            'gradient-4': { start: '#FF9A9E', end: '#FAD0C4' },
+            'gradient-5': { start: '#A1C4FD', end: '#C2E9FB' },
+            'gradient-6': { start: '#FFECD2', end: '#FCB69F' },
+            'gradient-7': { start: '#84FAB0', end: '#8FD3F4' },
+            'gradient-8': { start: '#D4FC79', end: '#96E6A1' },
+            'gradient-9': { start: '#FDCBF1', end: '#E6DEE9' },
+            'gradient-10': { start: '#667EEA', end: '#764BA2' },
+            'gradient-11': { start: '#F093FB', end: '#F5576C' },
+            'gradient-12': { start: '#4FACFE', end: '#00F2FE' }
+        };
+        
+        // Initialize canvas
+        document.addEventListener('DOMContentLoaded', function() {
+            canvas = document.getElementById('statusCanvas');
+            if (canvas) {
+                ctx = canvas.getContext('2d');
+                canvas.width = canvas.parentElement.clientWidth;
+                canvas.height = canvas.parentElement.clientHeight;
+                drawStatus();
+            }
+            
+            // Initialize view toggle
+            document.querySelectorAll('.toggle-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const view = this.dataset.view;
+                    document.querySelectorAll('.toggle-option').forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    if (view === 'contacts') {
+                        window.location.href = "{% url 'updates:updates_home' %}";
+                    } else if (view === 'global') {
+                        window.location.href = "{% url 'updates:global_updates' %}";
+                    }
+                });
+            });
+            
+            // Initialize follow buttons
+            document.querySelectorAll('.follow-btn').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    const profileId = this.dataset.profileId;
+                    const isFollowing = this.textContent === 'Following';
+                    
+                    try {
+                        const response = await fetch(`/api/follow/${profileId}/`, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken': csrfToken,
+                                'Content-Type': 'application/json'
+                            }
+                        });
+                        
+                        const data = await response.json();
+                        if (data.success) {
+                            this.textContent = data.is_following ? 'Following' : 'Follow';
+                        }
+                    } catch (error) {
+                        console.error('Error following:', error);
+                    }
+                });
+            });
+        });
+        
+        // Draw status on canvas
+function drawStatus() {
+    if (!canvas || !ctx) return;
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Get gradient colors
+    const colors = gradientColors[currentBgColor] || gradientColors['gradient-1'];
+    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    gradient.addColorStop(0, colors.start);
+    gradient.addColorStop(1, colors.end);
+    
+    // Draw background
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw text
+    ctx.font = `bold 36px ${currentFont}`;
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetX = 2;
+    ctx.shadowOffsetY = 2;
+    
+    // Wrap text
+    const words = statusText.split(' ');
+    const lineHeight = 40;
+    const maxWidth = canvas.width - 40;
+    let line = '';
+    let y = canvas.height / 2 - ((words.length > 3 ? words.length / 2 : 0) * lineHeight);
+    
+    for(let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        const testWidth = metrics.width;
+        
+        if (testWidth > maxWidth && n > 0) {
+            ctx.fillText(line, canvas.width / 2, y);
+            line = words[n] + ' ';
+            y += lineHeight;
+        } else {
+            line = testLine;
+        }
+    }
+    ctx.fillText(line, canvas.width / 2, y);
+    
+    // Reset shadow
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+    
+    // Draw duration
+    ctx.font = '16px Arial';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.fillText(`Visible for ${statusDuration} hours`, canvas.width / 2, canvas.height - 30);
+}
+
+// Status Modal Functionality
+const statusModal = document.getElementById('statusModal');
+const createStatusBtn = document.getElementById('createStatusBtn');
+const closeStatusModal = document.getElementById('closeStatusModal');
+const statusInput = document.getElementById('statusInput');
+const postStatusBtn = document.getElementById('postStatusBtn');
+const durationSlider = document.getElementById('durationSlider');
+const durationValue = document.getElementById('durationValue');
+
+if (createStatusBtn) {
+    createStatusBtn.addEventListener('click', () => {
+        statusModal.classList.add('active');
+        statusText = 'Your status text';
+        statusInput.value = statusText;
+        
+        // Reset canvas size
+        if (canvas) {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        
+        drawStatus();
+        
+        // Focus on textarea
+        setTimeout(() => {
+            statusInput.focus();
+            // Select all text for easy replacement
+            statusInput.select();
+        }, 100);
+    });
+}
+
+if (closeStatusModal) {
+    closeStatusModal.addEventListener('click', () => {
+        statusModal.classList.remove('active');
+    });
+}
+
+// Color selection
+document.querySelectorAll('.color-option').forEach(option => {
+    option.addEventListener('click', function() {
+        document.querySelectorAll('.color-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+        this.classList.add('selected');
+        currentBgColor = this.dataset.color;
+        drawStatus();
+    });
+});
+
+// Font selection
+document.querySelectorAll('.font-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.font-btn').forEach(b => {
+            b.classList.remove('selected');
+        });
+        this.classList.add('selected');
+        currentFont = this.dataset.font;
+        drawStatus();
+    });
+});
+
+// Status text input 
+if (statusInput) {
+    statusInput.addEventListener('input', function() {
+        statusText = this.value;
+        drawStatus();
+    });
+    
+    // Also handle paste events
+    statusInput.addEventListener('paste', function(e) {
+        // Let the paste happen first, then update
+        setTimeout(() => {
+            statusText = this.value;
+            drawStatus();
+        }, 0);
+    });
+    
+    statusInput.addEventListener('keydown', function(e) {
+    
+        if (e.key === ' ') {
+            // Spacebar - allow default behavior
+            return true;
+        }
+        // Don't prevent default for any keys
+    });
+    
+    statusInput.addEventListener('keyup', function(e) {
+        statusText = this.value;
+        drawStatus();
+    });
+}
+
+// Duration slider
+if (durationSlider && durationValue) {
+    durationSlider.addEventListener('input', function() {
+        statusDuration = parseInt(this.value);
+        durationValue.textContent = statusDuration === 1 ? '1 hour' : `${statusDuration} hours`;
+        drawStatus();
+    });
+}
+
+// Post Status
+if (postStatusBtn) {
+    postStatusBtn.addEventListener('click', async function() {
+        const colors = gradientColors[currentBgColor] || gradientColors['gradient-1'];
+        
+        // Trim whitespace from status text
+        const trimmedStatusText = statusText.trim();
+        
+        if (!trimmedStatusText) {
+            alert('Please enter some text for your status');
+            statusInput.focus();
+            return;
+        }
+        
+        
+        const postData = {
+            caption: trimmedStatusText,
+            is_status: true,
+            visibility: 'contacts', 
+            media_type: 'status',
+            duration_hours: statusDuration,
+            status_gradient_start: colors.start,
+            status_gradient_end: colors.end,
+            font_family: currentFont
+        };
+    
+        try {
+            const response = await fetch("{% url 'updates:post-list' %}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(postData)
+            });
+            
+            if (response.ok) {
+                statusModal.classList.remove('active');
+                alert('Status posted successfully!');
+                const post = await response.json();
+                prependStatusToFeed(post);
+                statusModal.classList.remove('active');
+
+            } else {
+                const error = await response.json();
+                alert(error.detail || 'Failed to post status');
+            }
+        } catch (error) {
+            console.error('Error posting status:', error);
+            alert('Failed to post status. Please try again.');
+        }
+    });
+}
+
+// Close modal when clicking outside
+if (statusModal) {
+    statusModal.addEventListener('click', function(e) {
+        if (e.target === this) {
+            this.classList.remove('active');
+        }
+    });
+}
+
+// Handle Escape key to close modal
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && statusModal.classList.contains('active')) {
+        statusModal.classList.remove('active');
+    }
+});
+
+// Window resize handler for canvas
+window.addEventListener('resize', function() {
+    if (canvas && ctx && statusModal.classList.contains('active')) {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+        drawStatus();
+    }
+});
+        // Like functionality - Updated to use your viewset
+        document.querySelectorAll('.like-btn').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const postId = this.dataset.postId;
+                const icon = this.querySelector('.action-icon i');
+                const countEl = this.querySelector('.action-count');
+                
+                try {
+                    const response = await fetch(`/api/updates/${postId}/like/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        
+                        if (data.liked) {
+                            this.classList.add('liked');
+                            icon.className = 'fas fa-heart';
+                        } else {
+                            this.classList.remove('liked');
+                            icon.className = 'fas fa-heart';
+                        }
+                        
+                        countEl.textContent = data.count;
+                    }
+                } catch (error) {
+                    console.error('Error liking post:', error);
+                }
+            });
+        });
+        
+        // Comment functionality
+        document.querySelectorAll('.comment-btn').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                currentPostId = this.dataset.postId;
+                const commentsModal = document.getElementById('commentsModal');
+                
+                // Load comments
+                await loadComments(currentPostId);
+                
+                // Show modal
+                commentsModal.classList.add('active');
+            });
+        });
+        
+        async function loadComments(postId) {
+            const commentsBody = document.getElementById('commentsBody');
+            if (!commentsBody) return;
+            
+            commentsBody.innerHTML = '<div class="loading-spinner"></div>';
+            
+            try {
+                const response = await fetch(`/api/updates/${postId}/comments/`);
+                if (response.ok) {
+                    const comments = await response.json();
+                    
+                    if (comments.length === 0) {
+                        commentsBody.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-text">No comments yet</div>
+                                <div class="empty-subtext">Be the first to comment</div>
+                            </div>
+                        `;
+                    } else {
+                        commentsBody.innerHTML = comments.map(comment => `
+                            <div class="comment-item">
+                                <img src="${comment.author.profile_pic || '{% static 'images/avatar-placeholder.png' %}'}" 
+                                     alt="${comment.author.username}" class="comment-avatar">
+                                <div class="comment-content">
+                                    <div class="comment-author">${comment.author.username}</div>
+                                    <div class="comment-text">${comment.text}</div>
+                                    <div class="comment-time">${new Date(comment.created_at).toLocaleDateString()}</div>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading comments:', error);
+                commentsBody.innerHTML = '<div class="empty-text">Failed to load comments</div>';
+            }
+        }
+        
+        // Send comment
+        const sendCommentBtn = document.getElementById('sendCommentBtn');
+        if (sendCommentBtn) {
+            sendCommentBtn.addEventListener('click', async function() {
+                const commentInput = document.getElementById('commentInput');
+                const text = commentInput.value.trim();
+                
+                if (!text || !currentPostId) return;
+                
+                try {
+                    const response = await fetch(`/api/updates/${currentPostId}/comments/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ text: text })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        
+                        // Add new comment to list
+                        const commentsBody = document.getElementById('commentsBody');
+                        const commentHtml = `
+                            <div class="comment-item">
+                                <img src="${data.author.avatar_url || '{% static 'images/avatar-placeholder.png' %}'}" 
+                                     alt="${data.author.username}" class="comment-avatar">
+                                <div class="comment-content">
+                                    <div class="comment-author">${data.author.username}</div>
+                                    <div class="comment-text">${data.text}</div>
+                                    <div class="comment-time">Just now</div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        // Remove empty state if present
+                        const emptyState = commentsBody.querySelector('.empty-state');
+                        if (emptyState) {
+                            emptyState.remove();
+                        }
+                        
+                        commentsBody.innerHTML = commentHtml + commentsBody.innerHTML;
+                        
+                        // Update comment count on the post
+                        const commentBtn = document.querySelector(`.comment-btn[data-post-id="${currentPostId}"]`);
+                        if (commentBtn) {
+                            const countEl = commentBtn.querySelector('.action-count');
+                            countEl.textContent = parseInt(countEl.textContent) + 1;
+                        }
+                        
+                        // Clear input
+                        commentInput.value = '';
+                    }
+                } catch (error) {
+                    console.error('Error posting comment:', error);
+                }
+            });
+        }
+        
+        // Create Update Modal
+        const createModal = document.getElementById('createModal');
+        const createUpdateBtn = document.getElementById('createUpdateBtn');
+        const closeCreateModal = document.getElementById('closeCreateModal');
+        const uploadMediaBtn = document.getElementById('uploadMediaBtn');
+        const mediaInput = document.getElementById('mediaInput');
+        const mediaPreview = document.getElementById('mediaPreview');
+        const postUpdateBtn = document.getElementById('postUpdateBtn');
+        const visibilitySelect = document.getElementById('visibilitySelect');
+        
+        if (createUpdateBtn) {
+            createUpdateBtn.addEventListener('click', () => {
+                createModal.classList.add('active');
+            });
+        }
+        
+        if (closeCreateModal) {
+            closeCreateModal.addEventListener('click', () => {
+                createModal.classList.remove('active');
+                resetCreateForm();
+            });
+        }
+        
+        // Visibility select change
+        if (visibilitySelect) {
+            visibilitySelect.addEventListener('change', function() {
+                const privateSelect = document.getElementById('privateContactsSelect');
+                if (this.value === 'private') {
+                    privateSelect.style.display = 'block';
+                    loadContactsForPrivate();
+                } else {
+                    privateSelect.style.display = 'none';
+                }
+            });
+        }
+        
+        async function loadContactsForPrivate() {
+            try {
+                const response = await fetch('/api/contacts/accepted/');
+                const contacts = await response.json();
+                
+                const privateSelect = document.getElementById('privateContactsSelect');
+                privateSelect.innerHTML = `
+                    <label>Select contacts who can see this:</label>
+                    <div class="contact-checkboxes">
+                        ${contacts.map(contact => `
+                            <label>
+                                <input type="checkbox" value="${contact.id}">
+                                ${contact.username}
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading contacts:', error);
+            }
+        }
+        
+        if (uploadMediaBtn) {
+            uploadMediaBtn.addEventListener('click', () => {
+                mediaInput.click();
+            });
+        }
+        
+        if (mediaInput) {
+            mediaInput.addEventListener('change', function(e) {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+                    currentMedia = file;
+                    
+                    const isImage = file.type.startsWith('image/');
+                    const isVideo = file.type.startsWith('video/');
+                    
+                    mediaPreview.innerHTML = '';
+                    
+                    if (isImage) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const img = document.createElement('img');
+                            img.src = e.target.result;
+                            img.className = 'preview-media';
+                            mediaPreview.appendChild(img);
+                        };
+                        reader.readAsDataURL(file);
+                    } else if (isVideo) {
+                        const video = document.createElement('video');
+                        video.src = URL.createObjectURL(file);
+                        video.className = 'preview-media';
+                        video.controls = true;
+                        mediaPreview.appendChild(video);
+                    }
+                    
+                    if (postUpdateBtn) {
+                        postUpdateBtn.disabled = false;
+                    }
+                }
+            });
+        }
+        
+        // Post Update - Using your ViewSet
+        if (postUpdateBtn) {
+            postUpdateBtn.addEventListener('click', async function() {
+                if (!currentMedia) return;
+                
+                const caption = document.getElementById('captionInput').value;
+                const visibility = document.getElementById('visibilitySelect').value;
+                
+                const formData = new FormData();
+                formData.append('media_file', currentMedia);
+                formData.append('caption', caption);
+                formData.append('visibility', visibility);
+                formData.append('media_type', currentMedia.type.startsWith('image/') ? 'image' : 'video');
+                
+                try {
+                    const response = await fetch("{% url 'updates:post-list' %}", {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken
+                        },
+                        body: formData
+                    });
+                    
+                    if (response.ok) {
+                        createModal.classList.remove('active');
+                        resetCreateForm();
+                        window.location.reload();
+                    } else {
+                        const error = await response.json();
+                        alert(error.detail || 'Failed to post update');
+                    }
+                } catch (error) {
+                    console.error('Error creating update:', error);
+                    alert('Failed to post update. Please try again.');
+                }
+            });
+        }
+        
+        function resetCreateForm() {
+            if (mediaPreview) {
+                mediaPreview.innerHTML = `
+                    <button class="media-upload-btn" id="uploadMediaBtn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                `;
+            }
+            
+            const captionInput = document.getElementById('captionInput');
+            const visibilitySelect = document.getElementById('visibilitySelect');
+            
+            if (captionInput) captionInput.value = '';
+            if (visibilitySelect) visibilitySelect.value = 'public';
+            if (postUpdateBtn) postUpdateBtn.disabled = true;
+            
+            currentMedia = null;
+            if (mediaInput) mediaInput.value = '';
+            
+            const privateSelect = document.getElementById('privateContactsSelect');
+            if (privateSelect) privateSelect.style.display = 'none';
+        }
+        
+        // Close comments modal
+        const closeCommentsModal = document.getElementById('closeCommentsModal');
+        if (closeCommentsModal) {
+            closeCommentsModal.addEventListener('click', () => {
+                document.getElementById('commentsModal').classList.remove('active');
+            });
+        }
+        
+        // Scroll progress
+        const updatesFeed = document.getElementById('updatesFeed');
+        const progressFill = document.getElementById('progressFill');
+        
+        if (updatesFeed && progressFill) {
+            updatesFeed.addEventListener('scroll', () => {
+                const scrollTop = updatesFeed.scrollTop;
+                const scrollHeight = updatesFeed.scrollHeight - updatesFeed.clientHeight;
+                const scrollPercent = (scrollTop / scrollHeight) * 100;
+                progressFill.style.width = `${scrollPercent}%`;
+            });
+        }
+        
+        // Auto-play videos when in view
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const video = entry.target.querySelector('video');
+                    if (video && video.paused) {
+                        video.play().catch(e => console.log('Auto-play prevented:', e));
+                    }
+                } else {
+                    const video = entry.target.querySelector('video');
+                    if (video && !video.paused) {
+                        video.pause();
+                    }
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        document.querySelectorAll('.update-item').forEach(item => {
+            observer.observe(item);
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modals = ['createModal', 'commentsModal', 'statusModal'];
+                modals.forEach(modalId => {
+                    const modal = document.getElementById(modalId);
+                    if (modal) modal.classList.remove('active');
+                });
+            }
+            
+            document.addEventListener('keydown', (e) => {
+    const tag = e.target.tagName.toLowerCase();
+    const isTyping =
+        tag === 'input' ||
+        tag === 'textarea' ||
+        e.target.isContentEditable;
+
+    if (isTyping) return;
+
+    if (e.code === 'Space') {
+        e.preventDefault();
+
+        const activeUpdate = document.elementFromPoint(
+            window.innerWidth / 2,
+            window.innerHeight / 2
+        );
+        const video = activeUpdate?.querySelector('video');
+
+        if (video) {
+            video.paused ? video.play() : video.pause();
+        }
+    }
+});
+
+            
+            // Arrow keys for navigation
+            if (e.key === 'ArrowUp' && updatesFeed) {
+                e.preventDefault();
+                updatesFeed.scrollBy({ top: -window.innerHeight, behavior: 'smooth' });
+            }
+            if (e.key === 'ArrowDown' && updatesFeed) {
+                e.preventDefault();
+                updatesFeed.scrollBy({ top: window.innerHeight, behavior: 'smooth' });
+            }
+        });
+        
+        // Window resize handler for canvas
+        window.addEventListener('resize', function() {
+            if (canvas && ctx) {
+                canvas.width = canvas.parentElement.clientWidth;
+                canvas.height = canvas.parentElement.clientHeight;
+                drawStatus();
+            }
+        });
+    </script>
+</body>
+</html>

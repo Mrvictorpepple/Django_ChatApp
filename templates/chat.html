@@ -1,0 +1,1672 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ chat_type|capfirst }} Chat - {{ chat_name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *{
+        text-decoration: none;
+    }
+    body {
+      margin: 0;
+      background: #fff;
+      font-family: 'Inter', sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #333;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid #ddd;
+      background: #fff;
+      z-index: 10;
+    }
+    .back-arrow {
+      width: 24px;
+      height: 24px;
+      margin-right: 16px;
+      stroke: #7C3AED;
+      cursor: pointer;
+    }
+    .header-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .message-row {
+      display: flex;
+      margin-bottom: 20px;
+      align-items: flex-end;
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+    .avatar img{
+      border-radius: 50%;
+      width:48px;
+      height:48px; 
+      border-radius:50%; 
+      object-fit:cover; 
+      flex-shrink:0; 
+    }
+    .bubble-in {
+      background: #f0f0f0;
+      padding: 14px;
+      border-radius: 15px;
+      max-width: 75%;
+    }
+    .bubble-out {
+      background: #7C3AED;
+      color: white;
+      padding: 14px;
+      border-radius: 15px;
+      max-width: 75%;
+      margin-left: auto;
+    }
+    .timestamp {
+      font-size: 11px;
+      color: #9d7cf3;
+      margin-top: 6px;
+    }
+    .input-area {
+      border-top: 1px solid #ddd;
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      background: #fff;
+    }
+    .input-box {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #ddd;
+      border-radius: 25px;
+      outline: none;
+    }
+    .input-icons {
+      display: flex;
+      gap: 10px;
+      margin-left: 12px;
+    }
+    .icon {
+      width: 22px;
+      height: 22px;
+      stroke: #7C3AED;
+      cursor: pointer;
+    }
+    
+    /* Highlight styles */
+    .highlight-search-result {
+        background-color: rgba(255, 255, 0, 0.3) !important;
+        border-left: 4px solid #ffcc00 !important;
+        padding-left: 8px !important;
+        transition: background-color 0.3s ease;
+    }
+    
+    .highlight-search-result.marked {
+        animation: pulse-highlight 2s ease-in-out;
+    }
+    
+    @keyframes pulse-highlight {
+        0% { background-color: rgba(255, 255, 0, 0.3); }
+        50% { background-color: rgba(255, 255, 0, 0.7); }
+        100% { background-color: rgba(255, 255, 0, 0.3); }
+    }
+      /* Media Attachment Dropdown Styles */
+    .media-dropdown {
+      position: absolute;
+      bottom: 70px;
+      right: 20px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      padding: 12px;
+      min-width: 220px;
+      z-index: 1000;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    
+    .media-dropdown.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .media-dropdown::before {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      right: 20px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 8px solid white;
+    }
+    
+    .media-option {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      margin-bottom: 4px;
+    }
+    
+    .media-option:last-child {
+      margin-bottom: 0;
+    }
+    
+    .media-option:hover {
+      background-color: #f5f5f5;
+    }
+    
+    .media-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      font-size: 18px;
+      color: white;
+    }
+    
+    .media-icon.camera {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .media-icon.gallery {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .media-icon.video {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .media-icon.document {
+      background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+    
+    .media-icon.audio {
+      background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    }
+    
+    .media-info {
+      flex: 1;
+    }
+    
+    .media-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+    
+    .media-subtitle {
+      font-size: 12px;
+      color: #666;
+    }
+    
+    /* File input (hidden) */
+    .hidden-file-input {
+      display: none;
+    }
+    
+    /* Overlay to close dropdown when clicking outside */
+    .dropdown-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      z-index: 999;
+      display: none;
+    }
+    
+    /* Media Preview in Chat */
+    .media-preview {
+      max-width: 200px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    
+    .image-preview {
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+    
+    .video-preview {
+      max-width: 200px;
+      border-radius: 12px;
+    }
+    
+    .document-preview {
+      display: flex;
+      align-items: center;
+      background: #f5f5f5;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    
+    .document-icon {
+      font-size: 24px;
+      margin-right: 12px;
+      color: #7C3AED;
+    }
+    
+    .document-info {
+      flex: 1;
+    }
+    
+    .document-name {
+      font-weight: 500;
+      font-size: 14px;
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+    
+    .document-size {
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* Audio message bubble styling */
+    .audio-message-bubble {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      max-width: 250px;
+    }
+
+    .audio-play-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #7C3AED;
+      border: none;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .audio-progress {
+      flex: 1;
+      height: 4px;
+      background: #ddd;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .audio-progress-bar {
+      height: 100%;
+      background: #7C3AED;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    .audio-duration {
+      font-size: 12px;
+      color: #666;
+      min-width: 40px;
+      text-align: center;
+    }
+
+
+/* Modern Voice Recording Dropdown */
+.voice-record-dropdown {
+  position: absolute;
+  bottom: 70px;
+  right: 20px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+  padding: 16px;
+  min-width: 280px;
+  z-index: 1000;
+  display: none;
+  opacity: 0;
+  transform: translateY(10px) scale(0.95);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(124, 58, 237, 0.1);
+}
+
+.voice-record-dropdown.show {
+  display: block;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.voice-record-dropdown::before {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  right: 25px;
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 10px solid white;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.05));
+}
+
+.voice-record-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.voice-record-title {
+  font-weight: 600;
+  font-size: 16px;
+  color: #333;
+}
+
+.voice-record-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f5f5f5;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #666;
+  transition: all 0.2s;
+}
+
+.voice-record-close:hover {
+  background: #e0e0e0;
+}
+
+.voice-record-status {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #666;
+  font-size: 14px;
+}
+
+.voice-record-timer {
+  font-size: 36px;
+  font-weight: 600;
+  text-align: center;
+  color: #7C3AED;
+  margin: 20px 0;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2px;
+}
+
+.voice-record-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.voice-record-btn {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7C3AED, #9d7cf3);
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  box-shadow: 0 8px 25px rgba(124, 58, 237, 0.4);
+  position: relative;
+}
+
+.voice-record-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 12px 30px rgba(124, 58, 237, 0.6);
+}
+
+.voice-record-btn.recording {
+  background: linear-gradient(135deg, #ff5c5c, #ff8e8e);
+  animation: recording-pulse 1.5s infinite;
+}
+
+.voice-record-btn.recording::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  right: -10px;
+  bottom: -10px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 92, 92, 0.3);
+  animation: recording-ring 2s infinite;
+}
+
+@keyframes recording-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes recording-ring {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.voice-record-visualizer {
+  width: 100%;
+  height: 60px;
+  margin: 15px 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.voice-wave {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+}
+
+.wave-bar {
+  width: 6px;
+  background: linear-gradient(to top, #7C3AED, #9d7cf3);
+  border-radius: 3px;
+  animation: voice-wave 1.2s ease-in-out infinite;
+}
+
+.wave-bar:nth-child(1) { height: 15px; animation-delay: 0s; }
+.wave-bar:nth-child(2) { height: 25px; animation-delay: 0.1s; }
+.wave-bar:nth-child(3) { height: 35px; animation-delay: 0.2s; }
+.wave-bar:nth-child(4) { height: 45px; animation-delay: 0.3s; }
+.wave-bar:nth-child(5) { height: 55px; animation-delay: 0.4s; }
+.wave-bar:nth-child(6) { height: 45px; animation-delay: 0.5s; }
+.wave-bar:nth-child(7) { height: 35px; animation-delay: 0.6s; }
+.wave-bar:nth-child(8) { height: 25px; animation-delay: 0.7s; }
+.wave-bar:nth-child(9) { height: 15px; animation-delay: 0.8s; }
+
+@keyframes voice-wave {
+  0%, 100% { height: 20px; }
+  50% { height: 60px; }
+}
+
+.voice-record-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  width: 100%;
+}
+
+.voice-record-action-btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.voice-record-send {
+  background: #7C3AED;
+  color: white;
+}
+
+.voice-record-send:hover {
+  background: #6d28d9;
+}
+
+.voice-record-delete {
+  background: #f5f5f5;
+  color: #666;
+}
+
+.voice-record-delete:hover {
+  background: #e0e0e0;
+}
+
+.voice-record-preview {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f8f5ff;
+  border-radius: 12px;
+  display: none;
+}
+
+.voice-record-preview.show {
+  display: block;
+}
+
+/* Toggle animation for icons */
+.icon {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.voice-icon, .send-icon {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.voice-icon.hidden, .send-icon.hidden {
+  opacity: 0;
+  transform: scale(0);
+  display: none !important;
+}
+
+.voice-icon.visible, .send-icon.visible {
+  opacity: 1;
+  transform: scale(1);
+  display: block !important;
+}
+
+/* Hide the old audio option from media dropdown */
+.media-option[data-type="audio"] {
+  display: none;
+}
+
+  </style>
+</head>
+
+<body>
+
+<!-- Header -->
+<div class="header">
+    <a href="{% url 'chats' %}"><svg class="back-arrow" xmlns="http://www.w3.org/2000/svg" fill="none"
+         viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15 19l-7-7 7-7" />
+    </svg></a>
+    <a href="{% if chat_type == 'group' %} {% url 'group_chat_profile' chat_id  %} {% else %} {% url 'chat_profile' chat_id %}{% endif %}"><div class="header-title">{{ chat_name }}</div></a>
+</div>
+
+<!-- Chat messages -->
+<div class="chat-container" id="chatContainer">
+  {% for msg in messages %}
+    {% if msg.author == user.profile %}
+      <div id="message-{{ msg.id }}" class="message-row"> 
+        <div style="margin-left:auto;">
+          {% if msg.media_file %}
+            <!-- Display media file if it exists -->
+            {% if msg.media_type == 'image' %}
+              <img src="{{ msg.media_file.url }}" alt="{{ msg.body|default:'Image' }}" class="image-preview">
+            {% elif msg.media_type == 'video' %}
+              <video controls class="video-preview">
+                <source src="{{ msg.media_file.url }}" type="video/mp4">
+                Your browser does not support the video tag.
+              </video>
+            {% elif msg.media_type == 'audio' %}
+              <!-- Custom Audio Player -->
+              <div class="audio-message-bubble" data-audio-url="{{ msg.media_file.url }}">
+                <button class="audio-play-btn">
+                  <i class="fas fa-play"></i>
+                </button>
+                <div class="audio-progress">
+                  <div class="audio-progress-bar"></div>
+                </div>
+                <div class="audio-duration">00:00</div>
+              </div>
+            {% else %}
+              <!-- Document or other file type -->
+              <div class="document-preview">
+                <div class="document-icon">
+                  <i class="fas fa-file"></i>
+                </div>
+                <div class="document-info">
+                  <div class="document-name">{{ msg.body|default:msg.media_file.name }}</div>
+                  <div class="document-size">Document</div>
+                </div>
+              </div>
+            {% endif %}
+          {% else %}
+            <!-- Regular text message -->
+            <div class="bubble-out">{{ msg.body }}</div>
+          {% endif %}
+          <div class="timestamp">{{ msg.timestamp|date:"H:i" }}</div>
+        </div>
+      </div>
+    {% else %}
+      <div id="message-{{ msg.id }}" class="message-row"> 
+        <div class="avatar"><img src="{% if avatar_url %}{{ avatar_url }}{% else %}{% static 'images/avatar-placeholder.png' %}{% endif %}" alt="avatar"></div>
+        <div>
+          {% if msg.media_file %}
+            <!-- Display media file if it exists -->
+            {% if msg.media_type == 'image' %}
+              <img src="{{ msg.media_file.url }}" alt="{{ msg.body|default:'Image' }}" class="image-preview">
+            {% elif msg.media_type == 'video' %}
+              <video controls class="video-preview">
+                <source src="{{ msg.media_file.url }}" type="video/mp4">
+                Your browser does not support the video tag.
+              </video>
+            {% elif msg.media_type == 'audio' %}
+              <!-- Custom Audio Player -->
+              <div class="audio-message-bubble" data-audio-url="{{ msg.media_file.url }}">
+                <button class="audio-play-btn">
+                  <i class="fas fa-play"></i>
+                </button>
+                <div class="audio-progress">
+                  <div class="audio-progress-bar"></div>
+                </div>
+                <div class="audio-duration">00:00</div>
+              </div>
+            {% else %}
+              <!-- Document or other file type -->
+              <div class="document-preview">
+                <div class="document-icon">
+                  <i class="fas fa-file"></i>
+                </div>
+                <div class="document-info">
+                  <div class="document-name">{{ msg.body|default:msg.media_file.name }}</div>
+                  <div class="document-size">Document</div>
+                </div>
+              </div>
+            {% endif %}
+          {% else %}
+            <!-- Regular text message -->
+            <div class="bubble-in">{{ msg.body }}</div>
+          {% endif %}
+          <div class="timestamp">{{ msg.timestamp|date:"H:i" }}</div>
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<!-- Input area -->
+<div class="input-area">
+  <input id="messageInput" type="text" class="input-box" placeholder="Type a message...">
+  <div class="input-icons">
+    <!-- Media Attachment Icon -->
+    <svg id="mediaIcon" class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+    </svg>
+    
+    <!-- Voice Recording Icon (initially visible) -->
+    <svg id="voiceRecordIcon" class="icon voice-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="#7C3AED">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+    </svg>
+    
+    <!-- Send Icon (initially hidden) -->
+    <svg id="sendIcon" class="icon send-icon" style="display: none;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+    </svg>
+  </div>
+</div>
+
+<!-- Media Attachment Dropdown -->
+<div class="media-dropdown" id="mediaDropdown">
+  <div class="media-option" data-type="camera">
+    <div class="media-icon camera">
+      <i class="fas fa-camera"></i>
+    </div>
+    <div class="media-info">
+      <div class="media-title">Camera</div>
+      <div class="media-subtitle">Take a photo</div>
+    </div>
+  </div>
+  
+  <div class="media-option" data-type="gallery">
+    <div class="media-icon gallery">
+      <i class="fas fa-images"></i>
+    </div>
+    <div class="media-info">
+      <div class="media-title">Photo & Video</div>
+      <div class="media-subtitle">Choose from gallery</div>
+    </div>
+  </div>
+  
+  <div class="media-option" data-type="document">
+    <div class="media-icon document">
+      <i class="fas fa-file-alt"></i>
+    </div>
+    <div class="media-info">
+      <div class="media-title">Document</div>
+      <div class="media-subtitle">Upload a file</div>
+    </div>
+  </div>
+  
+  <div class="media-option" data-type="audio">
+    <div class="media-icon audio">
+      <i class="fas fa-microphone"></i>
+    </div>
+    <div class="media-info">
+      <div class="media-title">Audio</div>
+      <div class="media-subtitle">Record voice message</div>
+    </div>
+  </div>
+  </div>
+
+
+<!-- Overlay to close dropdown -->
+<div class="dropdown-overlay" id="dropdownOverlay"></div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden-file-input">
+<input type="file" id="galleryInput" accept="image/*,video/*" multiple class="hidden-file-input">
+<input type="file" id="documentInput" accept=".pdf,.doc,.docx,.txt,.xlsx,.xls,.ppt,.pptx" class="hidden-file-input">
+<input type="file" id="audioInput" accept="audio/*" capture class="hidden-file-input">
+
+   
+  
+
+<!-- Modern Voice Recording Dropdown -->
+<div class="voice-record-dropdown" id="voiceRecordDropdown">
+  <div class="voice-record-header">
+    <div class="voice-record-title">Voice Message</div>
+    <button class="voice-record-close" id="voiceRecordClose">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+  
+  <div class="voice-record-status" id="voiceRecordStatus">Tap to start recording</div>
+  
+  <div class="voice-record-timer" id="voiceRecordTimer">00:00</div>
+  
+  <div class="voice-record-visualizer">
+    <div class="voice-wave" id="voiceWave">
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+    </div>
+  </div>
+  
+  <div class="voice-record-controls">
+    <button class="voice-record-btn" id="voiceRecordBtn">
+      <i class="fas fa-microphone"></i>
+    </button>
+    
+    <div class="voice-record-actions" id="voiceRecordActions" style="display: none;">
+      <button class="voice-record-action-btn voice-record-send" id="voiceRecordSend">
+        <i class="fas fa-paper-plane"></i>
+        Send
+      </button>
+      <button class="voice-record-action-btn voice-record-delete" id="voiceRecordDelete">
+        <i class="fas fa-trash"></i>
+        Delete
+      </button>
+    </div>
+  </div>
+  
+  <div class="voice-record-preview" id="voiceRecordPreview">
+    <div style="font-weight: 500; margin-bottom: 10px;">Preview</div>
+    <audio controls class="preview-audio" id="previewAudio"></audio>
+  </div>
+</div>
+
+<!-- Voice Recording Overlay -->
+<div class="voice-recording-overlay" id="voiceRecordingOverlay">
+  <!-- ... keep your existing overlay content ... -->
+</div>
+
+<script>
+const chatContainer = document.getElementById('chatContainer');
+const messageInput = document.getElementById('messageInput');
+const chatType = "{{ chat_type }}";  
+const chatId = "{{ chat_id }}";
+const mediaIcon = document.getElementById('mediaIcon');
+const voiceRecordIcon = document.getElementById('voiceRecordIcon');
+const mediaDropdown = document.getElementById('mediaDropdown');
+const voiceRecordDropdown = document.getElementById('voiceRecordDropdown');
+const dropdownOverlay = document.getElementById('dropdownOverlay');
+const cameraInput = document.getElementById('cameraInput');
+const galleryInput = document.getElementById('galleryInput');
+const documentInput = document.getElementById('documentInput');
+const audioInput = document.getElementById('audioInput');
+
+let isDropdownOpen = false;
+
+// Voice recording variables
+let mediaRecorder;
+let audioChunks = [];
+let audioBlob;
+let audioUrl;
+let recordingInterval;
+let seconds = 0;
+let isRecording = false;
+let isVoiceDropdownOpen = false;
+
+
+// Get voice recording dropdown elements
+const voiceRecordBtn = document.getElementById('voiceRecordBtn');
+const voiceRecordTimer = document.getElementById('voiceRecordTimer');
+const voiceRecordStatus = document.getElementById('voiceRecordStatus');
+const voiceRecordActions = document.getElementById('voiceRecordActions');
+const voiceRecordSend = document.getElementById('voiceRecordSend');
+const voiceRecordDelete = document.getElementById('voiceRecordDelete');
+const voiceRecordClose = document.getElementById('voiceRecordClose');
+const voiceRecordPreview = document.getElementById('voiceRecordPreview');
+const previewAudio = document.getElementById('previewAudio');
+const voiceWave = document.getElementById('voiceWave');
+
+function scrollToBottom() { chatContainer.scrollTop = chatContainer.scrollHeight; }
+scrollToBottom();
+
+// WebSocket setup
+let wsUrl = '';
+if (chatType === 'group') {
+  wsUrl = 'ws://' + window.location.host + '/ws/chats/group/' + chatId + '/';
+} else {
+  wsUrl = 'ws://' + window.location.host + '/ws/chats/private/' + chatId + '/';
+}
+
+const chatSocket = new WebSocket(wsUrl);
+
+chatSocket.onopen = function() {
+  chatSocket.send(JSON.stringify({ action: "seen" }));
+};
+
+chatSocket.onmessage = function(e) {
+  const data = JSON.parse(e.data);
+
+  if (data.type === 'message') {
+    let text = '';
+    let isAudio = false;
+    let audioUrl = null;
+    
+    if (typeof data.message === 'string') {
+      text = data.message;
+    } else if (data.payload && typeof data.payload.body === 'string') {
+      text = data.payload.body;
+      
+      // Check if it's an audio message
+      if (data.payload.media_type === 'audio' && data.payload.media_url) {
+        isAudio = true;
+        audioUrl = data.payload.media_url;
+      }
+    } else {
+      text = data.payload ? JSON.stringify(data.payload) : String(data.message);
+    }
+
+    const authorId = data.author_id ?? (data.payload?.author?.id ?? null);
+    const currentProfileId = Number("{{ user.profile.id|default:'0' }}");
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'message-row';
+    wrapper.id = 'message-' + (data.message_id || Date.now());
+
+    if (authorId === currentProfileId) {
+      if (isAudio && audioUrl) {
+        wrapper.innerHTML = `
+          <div style="margin-left:auto;">
+            <div class="audio-message-bubble" data-audio-url="${audioUrl}">
+              <button class="audio-play-btn">
+                <i class="fas fa-play"></i>
+              </button>
+              <div class="audio-progress">
+                <div class="audio-progress-bar"></div>
+              </div>
+              <div class="audio-duration">00:00</div>
+            </div>
+            <div class="timestamp">Now</div>
+          </div>`;
+      } else {
+        wrapper.innerHTML = `
+          <div style="margin-left:auto;">
+            <div class="bubble-out">${text}</div>
+            <div class="timestamp">Now</div>
+          </div>`;
+      }
+    } else {
+      if (isAudio && audioUrl) {
+        wrapper.innerHTML = `
+          <div class="avatar"></div>
+          <div>
+            <div class="audio-message-bubble" data-audio-url="${audioUrl}">
+              <button class="audio-play-btn">
+                <i class="fas fa-play"></i>
+              </button>
+              <div class="audio-progress">
+                <div class="audio-progress-bar"></div>
+              </div>
+              <div class="audio-duration">00:00</div>
+            </div>
+            <div class="timestamp">Now</div>
+          </div>`;
+      } else {
+        wrapper.innerHTML = `
+          <div class="avatar"></div>
+          <div>
+            <div class="bubble-in">${text}</div>
+            <div class="timestamp">Now</div>
+          </div>`;
+      }
+    }
+
+    chatContainer.appendChild(wrapper);
+    
+    // Initialize audio player if it's an audio message
+    if (isAudio && audioUrl) {
+      const audioBubble = wrapper.querySelector('.audio-message-bubble');
+      initializeAudioPlayer(audioBubble);
+    }
+    
+    scrollToBottom();
+  }
+};
+
+chatSocket.onclose = function(e) { console.error('Chat socket closed unexpectedly'); };
+
+// Toggle between voice record and send icons based on input
+messageInput.addEventListener('input', function() {
+  const hasText = this.value.trim().length > 0;
+  
+  if (hasText) {
+    // Show send icon, hide voice icon
+    voiceRecordIcon.classList.remove('visible');
+    voiceRecordIcon.classList.add('hidden');
+    sendIcon.classList.remove('hidden');
+    sendIcon.classList.add('visible');
+  } else {
+    // Show voice icon, hide send icon
+    sendIcon.classList.remove('visible');
+    sendIcon.classList.add('hidden');
+    voiceRecordIcon.classList.remove('hidden');
+    voiceRecordIcon.classList.add('visible');
+  }
+});
+
+// Send message when send icon is clicked
+sendIcon.addEventListener('click', function() {
+  const msg = messageInput.value.trim();
+  if (msg !== "") {
+    messageInput.value = "";
+    chatSocket.send(JSON.stringify({ 'message': msg }));
+    
+    // Reset to voice icon
+    sendIcon.classList.remove('visible');
+    sendIcon.classList.add('hidden');
+    voiceRecordIcon.classList.remove('hidden');
+    voiceRecordIcon.classList.add('visible');
+  }
+});
+
+
+// Send message on Enter key
+messageInput.addEventListener("keydown", function(e) {
+  if (e.key === "Enter" && this.value.trim() !== "") {
+    const msg = this.value.trim();
+    this.value = "";
+    chatSocket.send(JSON.stringify({ 'message': msg }));
+    
+    // Reset to voice icon
+    sendIcon.classList.remove('visible');
+    sendIcon.classList.add('hidden');
+    voiceRecordIcon.classList.remove('hidden');
+    voiceRecordIcon.classList.add('visible');
+  }
+});
+
+// Voice Record Icon Click - Show modern dropdown
+voiceRecordIcon.addEventListener('click', function(e) {
+  e.stopPropagation();
+  toggleVoiceRecordDropdown();
+});
+
+// Modern Voice Recording Dropdown Functions
+function toggleVoiceRecordDropdown() {
+  isVoiceDropdownOpen = !isVoiceDropdownOpen;
+  
+  if (isVoiceDropdownOpen) {
+    voiceRecordDropdown.classList.add('show');
+    dropdownOverlay.style.display = 'block';
+    
+    // Position dropdown correctly
+    const rect = voiceRecordIcon.getBoundingClientRect();
+    voiceRecordDropdown.style.right = `${window.innerWidth - rect.right}px`;
+    voiceRecordDropdown.style.bottom = `${window.innerHeight - rect.top + 10}px`;
+    
+    // Initialize recording state
+    resetRecordingState();
+  } else {
+    closeVoiceRecordDropdown();
+  }
+}
+
+function closeVoiceRecordDropdown() {
+  isVoiceDropdownOpen = false;
+  voiceRecordDropdown.classList.remove('show');
+  dropdownOverlay.style.display = 'none';
+  
+  // Stop recording if active
+  if (isRecording) {
+    stopRecording();
+  }
+}
+
+// Voice recording functions
+async function startRecording() {
+  if (isRecording) return;
+  
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ 
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        sampleRate: 44100
+      }
+    });
+    
+    mediaRecorder = new MediaRecorder(stream, {
+      mimeType: 'audio/webm;codecs=opus'
+    });
+    
+    audioChunks = [];
+    
+    mediaRecorder.ondataavailable = (event) => {
+      audioChunks.push(event.data);
+    };
+    
+    mediaRecorder.onstop = () => {
+      audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+      audioUrl = URL.createObjectURL(audioBlob);
+      
+      // Show preview
+      previewAudio.src = audioUrl;
+      voiceRecordPreview.classList.add('show');
+      
+      // Show actions
+      voiceRecordActions.style.display = 'flex';
+      voiceRecordStatus.textContent = 'Recording complete';
+      voiceWave.style.display = 'none';
+      
+      // Stop all tracks
+      stream.getTracks().forEach(track => track.stop());
+    };
+    
+    // Start recording
+    mediaRecorder.start();
+    isRecording = true;
+    
+    // Update UI
+    voiceRecordBtn.classList.add('recording');
+    voiceRecordStatus.textContent = 'Recording...';
+    voiceWave.style.display = 'flex';
+    voiceRecordActions.style.display = 'none';
+    voiceRecordPreview.classList.remove('show');
+    
+    // Start timer
+    seconds = 0;
+    recordingInterval = setInterval(updateRecordingTimer, 1000);
+    
+  } catch (err) {
+    console.error('Error accessing microphone:', err);
+    voiceRecordStatus.textContent = 'Microphone access denied';
+    voiceRecordStatus.style.color = '#ff5c5c';
+    setTimeout(() => {
+      voiceRecordStatus.textContent = 'Tap to start recording';
+      voiceRecordStatus.style.color = '#666';
+    }, 2000);
+  }
+}
+
+function stopRecording() {
+  if (!isRecording) return;
+  
+  isRecording = false;
+  
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+  }
+  
+  // Update UI
+  voiceRecordBtn.classList.remove('recording');
+  clearInterval(recordingInterval);
+}
+
+function resetRecordingState() {
+  seconds = 0;
+  voiceRecordTimer.textContent = '00:00';
+  voiceRecordStatus.textContent = 'Tap to start recording';
+  voiceRecordStatus.style.color = '#666';
+  voiceRecordBtn.classList.remove('recording');
+  voiceWave.style.display = 'none';
+  voiceRecordActions.style.display = 'none';
+  voiceRecordPreview.classList.remove('show');
+  previewAudio.src = '';
+  clearInterval(recordingInterval);
+  isRecording = false;
+}
+
+function updateRecordingTimer() {
+  seconds++;
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  voiceRecordTimer.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  
+  // Auto-stop after 5 minutes
+  if (seconds >= 300) {
+    stopRecording();
+  }
+}
+
+// Voice recording event listeners
+voiceRecordBtn.addEventListener('click', function() {
+  if (!isRecording) {
+    startRecording();
+  } else {
+    stopRecording();
+  }
+});
+
+voiceRecordSend.addEventListener('click', function() {
+  if (!audioBlob) return;
+  
+  const fileName = `voice_message_${Date.now()}.webm`;
+  const file = new File([audioBlob], fileName, { type: 'audio/webm' });
+  
+  // Send the audio file
+  sendMediaFile(file);
+  
+  // Close dropdown
+  closeVoiceRecordDropdown();
+  
+  // Reset state
+  resetRecordingState();
+});
+
+voiceRecordDelete.addEventListener('click', function() {
+  resetRecordingState();
+  voiceRecordPreview.classList.remove('show');
+  
+  // Clean up
+  if (audioUrl) {
+    URL.revokeObjectURL(audioUrl);
+    audioUrl = null;
+  }
+  audioBlob = null;
+});
+
+voiceRecordClose.addEventListener('click', function(e) {
+  e.stopPropagation();
+  closeVoiceRecordDropdown();
+});
+
+
+// Media Attachment Dropdown Functions
+function toggleMediaDropdown() {
+  isDropdownOpen = !isDropdownOpen;
+  
+  if (isDropdownOpen) {
+    mediaDropdown.classList.add('show');
+    dropdownOverlay.style.display = 'block';
+    
+    // Position dropdown correctly
+    const rect = mediaIcon.getBoundingClientRect();
+    mediaDropdown.style.right = `${window.innerWidth - rect.right}px`;
+    mediaDropdown.style.bottom = `${window.innerHeight - rect.top + 10}px`;
+  } else {
+    closeMediaDropdown();
+  }
+}
+
+function closeMediaDropdown() {
+  isDropdownOpen = false;
+  mediaDropdown.classList.remove('show');
+  dropdownOverlay.style.display = 'none';
+}
+
+// Event Listeners for Media Dropdown
+mediaIcon.addEventListener('click', function(e) {
+  e.stopPropagation();
+  toggleMediaDropdown();
+});
+
+dropdownOverlay.addEventListener('click', function() {
+  closeMediaDropdown();
+  closeVoiceRecordDropdown();
+});
+
+// Handle media option clicks
+document.querySelectorAll('.media-option').forEach(option => {
+  option.addEventListener('click', function(e) {
+    e.stopPropagation();
+    const type = this.dataset.type;
+    handleMediaSelection(type);
+    closeMediaDropdown();
+  });
+});
+
+function handleMediaSelection(type) {
+  switch(type) {
+    case 'camera':
+      cameraInput.click();
+      break;
+    case 'gallery':
+      galleryInput.click();
+      break;
+    case 'document':
+      documentInput.click();
+      break;
+    case 'audio':
+      audioInput.click();
+      break;
+  }
+}
+
+// File input handlers
+cameraInput.addEventListener('change', handleFileSelect);
+galleryInput.addEventListener('change', handleFileSelect);
+documentInput.addEventListener('change', handleFileSelect);
+audioInput.addEventListener('change', handleFileSelect);
+
+function handleFileSelect(event) {
+  const files = event.target.files;
+  if (!files.length) return;
+  
+  Array.from(files).forEach(file => {
+    sendMediaFile(file);
+  });
+  
+  // Reset the input
+  event.target.value = '';
+}
+
+function sendMediaFile(file) {
+  const reader = new FileReader();
+  
+  reader.onload = function(e) {
+    const fileData = {
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      data: e.target.result,
+      timestamp: new Date().toISOString()
+    };
+    
+    // Create a preview in the chat
+    createMediaPreview(file, e.target.result);
+    
+    // Send via WebSocket (you'll need to handle this on backend)
+    chatSocket.send(JSON.stringify({
+      message: file.name,
+      type: 'media',
+      media: fileData,
+      chatType: chatType,
+      chatId: chatId
+    }));
+    
+    // Scroll to bottom
+    scrollToBottom();
+  };
+  
+  if (file.type.startsWith('image/')) {
+    reader.readAsDataURL(file);
+  } else if (file.type.startsWith('video/')) {
+    reader.readAsDataURL(file);
+  } else if (file.type.startsWith('audio/')) {
+    reader.readAsDataURL(file);
+  } else {
+    // For documents, we can still read as data URL or send as file
+    reader.readAsDataURL(file);
+  }
+}
+
+function createMediaPreview(file, dataUrl) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'message-row';
+  wrapper.id = 'message-' + Date.now();
+  
+  let previewHTML = '';
+  
+  if (file.type.startsWith('image/')) {
+    previewHTML = `
+      <div style="margin-left:auto;">
+        <img src="${dataUrl}" alt="${file.name}" class="image-preview">
+        <div class="timestamp">Now</div>
+      </div>
+    `;
+  } else if (file.type.startsWith('video/')) {
+    previewHTML = `
+      <div style="margin-left:auto;">
+        <video controls class="video-preview">
+          <source src="${dataUrl}" type="${file.type}">
+          Your browser does not support the video tag.
+        </video>
+        <div class="timestamp">Now</div>
+      </div>
+    `;
+  } else if (file.type.startsWith('audio/')) {
+    // Use custom audio player for WebSocket messages too
+    previewHTML = `
+      <div style="margin-left:auto;">
+        <div class="audio-message-bubble" data-audio-url="${dataUrl}">
+          <button class="audio-play-btn">
+            <i class="fas fa-play"></i>
+          </button>
+          <div class="audio-progress">
+            <div class="audio-progress-bar"></div>
+          </div>
+          <div class="audio-duration">00:00</div>
+        </div>
+        <div class="timestamp">Now</div>
+      </div>
+    `;
+  } else {
+    // Document
+    const fileSize = formatFileSize(file.size);
+    previewHTML = `
+      <div style="margin-left:auto;">
+        <div class="document-preview">
+          <div class="document-icon">
+            <i class="fas fa-file"></i>
+          </div>
+          <div class="document-info">
+            <div class="document-name">${file.name}</div>
+            <div class="document-size">${fileSize}</div>
+          </div>
+        </div>
+        <div class="timestamp">Now</div>
+      </div>
+    `;
+  }
+  
+  wrapper.innerHTML = previewHTML;
+  chatContainer.appendChild(wrapper);
+  
+  // Initialize audio player for the newly created element
+  initializeAudioPlayer(wrapper.querySelector('.audio-message-bubble'));
+  
+  scrollToBottom();
+}
+
+function formatFileSize(bytes) {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+// Audio playback function
+function playAudioPreview(button, dataUrl) {
+  const audio = new Audio(dataUrl);
+  const progressBar = button.parentElement.querySelector('.audio-progress-bar');
+  const durationElement = button.parentElement.querySelector('.audio-duration');
+  
+  button.innerHTML = '<i class="fas fa-pause"></i>';
+  
+  audio.play();
+  
+  audio.ontimeupdate = () => {
+    const progress = (audio.currentTime / audio.duration) * 100;
+    progressBar.style.width = `${progress}%`;
+    durationElement.textContent = formatTime(Math.floor(audio.currentTime));
+  };
+  
+  audio.onended = () => {
+    button.innerHTML = '<i class="fas fa-play"></i>';
+    progressBar.style.width = '0%';
+    durationElement.textContent = formatTime(Math.floor(audio.duration));
+  };
+  
+  audio.onloadedmetadata = () => {
+    durationElement.textContent = formatTime(Math.floor(audio.duration));
+  };
+  
+  button.onclick = () => {
+    if (audio.paused) {
+      audio.play();
+      button.innerHTML = '<i class="fas fa-pause"></i>';
+    } else {
+      audio.pause();
+      button.innerHTML = '<i class="fas fa-play"></i>';
+    }
+  };
+}
+
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+
+// Close dropdown when pressing Escape
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    if (isDropdownOpen) closeMediaDropdown();
+    if (isVoiceDropdownOpen) closeVoiceRecordDropdown();
+  }
+});
+
+// Initialize all audio players on page load and for new messages
+function initializeAudioPlayer(audioBubble) {
+  if (!audioBubble) return;
+  
+  const audioUrl = audioBubble.getAttribute('data-audio-url');
+  const playBtn = audioBubble.querySelector('.audio-play-btn');
+  const progressBar = audioBubble.querySelector('.audio-progress-bar');
+  const durationElement = audioBubble.querySelector('.audio-duration');
+  
+  if (!audioUrl) return;
+  
+  // Create audio element
+  const audio = new Audio(audioUrl);
+  
+  // Set up audio event listeners
+  audio.onloadedmetadata = () => {
+    durationElement.textContent = formatTime(Math.floor(audio.duration));
+  };
+  
+  audio.ontimeupdate = () => {
+    if (audio.duration) {
+      const progress = (audio.currentTime / audio.duration) * 100;
+      progressBar.style.width = `${progress}%`;
+      durationElement.textContent = formatTime(Math.floor(audio.currentTime));
+    }
+  };
+  
+  audio.onended = () => {
+    playBtn.innerHTML = '<i class="fas fa-play"></i>';
+    progressBar.style.width = '0%';
+    if (audio.duration) {
+      durationElement.textContent = formatTime(Math.floor(audio.duration));
+    }
+  };
+  
+  audio.onpause = () => {
+    playBtn.innerHTML = '<i class="fas fa-play"></i>';
+  };
+  
+  // Play/pause button click handler
+  playBtn.onclick = (e) => {
+    e.stopPropagation();
+    
+    // Pause all other audio players
+    document.querySelectorAll('.audio-message-bubble').forEach(bubble => {
+      if (bubble !== audioBubble) {
+        const otherPlayBtn = bubble.querySelector('.audio-play-btn');
+        if (otherPlayBtn && otherPlayBtn.innerHTML.includes('pause')) {
+          otherPlayBtn.click();
+        }
+      }
+    });
+    
+    if (audio.paused) {
+      audio.play();
+      playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+    } else {
+      audio.pause();
+      playBtn.innerHTML = '<i class="fas fa-play"></i>';
+    }
+  };
+  
+  // Progress bar click to seek
+  const progressContainer = audioBubble.querySelector('.audio-progress');
+  progressContainer.onclick = (e) => {
+    if (!audio.duration) return;
+    
+    const rect = progressContainer.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const width = rect.width;
+    const percentage = clickX / width;
+    
+    audio.currentTime = percentage * audio.duration;
+    progressBar.style.width = `${percentage * 100}%`;
+  };
+  
+  // Store audio element on the bubble for later access
+  audioBubble._audioElement = audio;
+}
+
+// Initialize all existing audio players on page load
+function initializeAllAudioPlayers() {
+  document.querySelectorAll('.audio-message-bubble').forEach(bubble => {
+    initializeAudioPlayer(bubble);
+  });
+}
+
+
+// Enhanced search highlighting and scrolling
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const searchTerm = urlParams.get('search');
+    const messageId = urlParams.get('message_id');
+      // Initialize audio players
+    initializeAllAudioPlayers();
+    
+    console.log('Search params:', { searchTerm, messageId });
+    
+    function scrollAndHighlight() {
+        let found = false;
+        
+        if (messageId) {
+            const messageElement = document.getElementById('message-' + messageId);
+            if (messageElement) {
+                console.log('Found message by ID:', messageId);
+                messageElement.classList.add('highlight-search-result', 'marked');
+                setTimeout(() => {
+                    messageElement.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center',
+                        inline: 'nearest'
+                    });
+                    messageElement.style.transition = 'all 0.3s';
+                }, 300);
+                found = true;
+            } else {
+                console.log('Message not found by ID:', messageId);
+            }
+        }
+        
+        if (!found && searchTerm) {
+            console.log('Searching by term:', searchTerm);
+            const messageElements = document.querySelectorAll('.bubble-in, .bubble-out');
+            let firstMatch = null;
+            
+            messageElements.forEach((bubble, index) => {
+                if (bubble.textContent.toLowerCase().includes(searchTerm.toLowerCase())) {
+                    const messageRow = bubble.closest('.message-row');
+                    if (messageRow) {
+                        messageRow.classList.add('highlight-search-result');
+                        if (!firstMatch) firstMatch = messageRow;
+                    }
+                }
+            });
+            
+            if (firstMatch) {
+                console.log('Found message by search term');
+                setTimeout(() => {
+                    firstMatch.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center',
+                        inline: 'nearest'
+                    });
+                    firstMatch.classList.add('marked');
+                }, 300);
+                found = true;
+            }
+        }
+        
+        return found;
+    }
+    
+    let found = scrollAndHighlight();
+    
+    if (!found) {
+        setTimeout(() => {
+            console.log('Trying scroll again after 500ms');
+            scrollAndHighlight();
+        }, 500);
+        
+        setTimeout(() => {
+            console.log('Trying scroll again after 1000ms');
+            scrollAndHighlight();
+        }, 1000);
+        
+        setTimeout(() => {
+            console.log('Trying scroll again after 2000ms');
+            scrollAndHighlight();
+        }, 2000);
+    }
+    
+    if (chatSocket && (messageId || searchTerm)) {
+        const originalOnMessage = chatSocket.onmessage;
+        chatSocket.onmessage = function(e) {
+            if (originalOnMessage) originalOnMessage.call(this, e);
+            
+            const data = JSON.parse(e.data);
+            if (data.type === 'message' && messageId) {
+                const newMessageId = data.message_id;
+                if (newMessageId && newMessageId.toString() === messageId) {
+                    setTimeout(() => {
+                        const newElement = document.getElementById('message-' + newMessageId);
+                        if (newElement) {
+                            console.log('Found searched message via WebSocket:', newMessageId);
+                            newElement.classList.add('highlight-search-result', 'marked');
+                            newElement.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'center'
+                            });
+                        }
+                    }, 100);
+                }
+            }
+        };
+    }
+});
+
+</script>
+
+</body>
+</html>
