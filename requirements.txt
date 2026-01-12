@@ -1,0 +1,7 @@
+django
+rest_framework
+django_redis
+redis
+celery
+django_channels
+daphne
